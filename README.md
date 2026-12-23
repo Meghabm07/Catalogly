@@ -31,7 +31,14 @@ instance, so no environment files are needed for a standard local run.
 The clean-checkout setup is designed to take under 10 minutes; dependency
 downloads and the initial Mailpit image pull depend on your network.
 
-Start the backend and client in separate terminals, from the repository root:
+
+Run below command to start both client and server concurrently from the root directory
+
+```sh
+npm run dev
+```
+
+Or start the backend and client in separate terminals, from the repository root:
 
 ```sh
 npm run server

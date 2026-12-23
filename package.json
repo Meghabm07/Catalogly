@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "setup": "npm ci --prefix server && npm ci --prefix client && docker compose up -d mailpit",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
     "client": "npm --prefix client run dev",
     "server": "npm --prefix server run dev",
     "build": "npm --prefix client run build && npm --prefix server run build",
@@ -10,5 +11,8 @@
     "lint": "npm --prefix client run lint && npm --prefix server run lint",
     "format:check": "npm --prefix client run format:check && npm --prefix server run format:check",
     "typecheck": "npm --prefix client run typecheck && npm --prefix server run typecheck"
+  },
+  "dependencies": {
+    "concurrently": "^10.1.0"
   }
 }
