@@ -8,6 +8,8 @@ describe("loadAppConfig", () => {
       smtpHost: "localhost",
       smtpPort: 1025,
       salesInbox: "sales@example.test",
+      productsApiBaseUrl: "https://fakestoreapi.com",
+      featuredProductIds: [1, 2, 3, 4, 5],
       nodeEnv: "test",
       clientOrigin: "http://localhost:5173",
     });
@@ -35,6 +37,15 @@ describe("loadAppConfig", () => {
     );
     expect(() => loadAppConfig({ SALES_INBOX: "not-an-email" })).toThrow(
       /SALES_INBOX/,
+    );
+  });
+
+  it("rejects invalid featured product IDs", () => {
+    expect(() => loadAppConfig({ FEATURED_PRODUCT_IDS: "1,2,3,4" })).toThrow(
+      /FEATURED_PRODUCT_IDS/,
+    );
+    expect(() => loadAppConfig({ FEATURED_PRODUCT_IDS: "1,2,3,4,4" })).toThrow(
+      /FEATURED_PRODUCT_IDS/,
     );
   });
 });

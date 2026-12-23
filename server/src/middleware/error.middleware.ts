@@ -1,15 +1,6 @@
 import type { ErrorRequestHandler } from "express";
 import { logger } from "../config/logger.js";
-
-export class HttpError extends Error {
-  constructor(
-    public readonly statusCode: number,
-    message: string,
-  ) {
-    super(message);
-    this.name = "HttpError";
-  }
-}
+import { HttpError } from "../utils/http-error.js";
 
 export const errorMiddleware: ErrorRequestHandler = (
   error,
@@ -19,9 +10,7 @@ export const errorMiddleware: ErrorRequestHandler = (
 ) => {
   const statusCode = error instanceof HttpError ? error.statusCode : 500;
   const message =
-    error instanceof Error && statusCode < 500
-      ? error.message
-      : "Internal server error";
+    error instanceof HttpError ? error.message : "Internal server error";
 
   if (statusCode >= 500) {
     logger.error("Request failed", {

@@ -1,0 +1,75 @@
+import { describe, expect, it, vi } from "vitest";
+import { FakeStoreProductRepository } from "../../src/providers/product/fake-store.provider.js";
+
+const product = {
+  id: 1,
+  title: "Test product",
+  description: "A test product",
+  price: 10,
+  image: "https://example.test/product.jpg",
+  category: "test",
+  rating: { rate: 4.5, count: 10 },
+};
+
+describe("FakeStoreProductRepository", () => {
+  it("normalizes the provider response and requests the products endpoint", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify([{ ...product, extra: "discarded" }]), {
+        status: 200,
+      }),
+    );
+    const repository = new FakeStoreProductRepository(
+      "https://fakestoreapi.com/",
+      fetcher,
+    );
+
+    const result = await repository.findAll();
+
+    expect(result).toEqual([product]);
+    expect(fetcher).toHaveBeenCalledWith(
+      new URL("https://fakestoreapi.com/products"),
+    );
+  });
+
+  it("returns undefined when the upstream detail endpoint returns 404", async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(null, { status: 404 }));
+    const repository = new FakeStoreProductRepository(
+      "https://fakestoreapi.com",
+      fetcher,
+    );
+
+    await expect(repository.findById(999)).resolves.toBeUndefined();
+  });
+
+  it("surfaces upstream HTTP and invalid-data failures as gateway errors", async () => {
+    const failedFetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(null, { status: 503 }));
+    const failedRepository = new FakeStoreProductRepository(
+      "https://fakestoreapi.com",
+      failedFetcher,
+    );
+
+    await expect(failedRepository.findAll()).rejects.toMatchObject({
+      statusCode: 502,
+      message: "Product service returned HTTP 503",
+    });
+
+    const invalidFetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        new Response(JSON.stringify([{ id: "invalid" }]), { status: 200 }),
+      );
+    const invalidRepository = new FakeStoreProductRepository(
+      "https://fakestoreapi.com",
+      invalidFetcher,
+    );
+
+    await expect(invalidRepository.findAll()).rejects.toMatchObject({
+      statusCode: 502,
+      message: "Product service returned invalid product data",
+    });
+  });
+});
