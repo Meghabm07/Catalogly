@@ -1,7 +1,17 @@
 import request from "supertest";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../src/app.js";
 import { SmtpEmailProvider } from "../../src/providers/email/smtp-email.provider.js";
+
+const product = {
+  id: 8,
+  title: "Classic shirt",
+  description: "A classic shirt.",
+  price: 29.99,
+  image: "https://example.test/classic-shirt.jpg",
+  category: "clothing",
+  rating: { rate: 4.2, count: 120 },
+};
 
 const validEnquiry = {
   productId: 8,
@@ -10,8 +20,23 @@ const validEnquiry = {
   phone: "+1 (555) 123-4567",
 };
 
+function productResponse(status = 200) {
+  return new Response(JSON.stringify(product), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async () => productResponse()),
+  );
+});
+
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("product enquiry API", () => {
@@ -29,6 +54,7 @@ describe("product enquiry API", () => {
     expect(send).toHaveBeenCalledWith({
       subject: "Product enquiry #8",
       text: [
+        "Product: Classic shirt",
         "Product ID: 8",
         "Name: Alex Customer",
         "Email: alex@example.com",
@@ -38,9 +64,47 @@ describe("product enquiry API", () => {
     });
   });
 
+  it("returns not found without sending email when the product does not exist", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>(async () => productResponse(404)),
+    );
+    const send = vi.spyOn(SmtpEmailProvider.prototype, "send");
+
+    const result = await request(createApp())
+      .post("/api/enquiries")
+      .send({ ...validEnquiry, productId: 999 });
+
+    expect(result.status).toBe(404);
+    expect(result.body.error.message).toBe("Product not found");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("limits enquiries to five requests per IP in a 15-minute window", async () => {
+    const send = vi
+      .spyOn(SmtpEmailProvider.prototype, "send")
+      .mockResolvedValue();
+    const app = createApp();
+    const results = [];
+
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      results.push(
+        await request(app).post("/api/enquiries").send(validEnquiry),
+      );
+    }
+
+    expect(results.slice(0, 5).map((result) => result.status)).toEqual([
+      201, 201, 201, 201, 201,
+    ]);
+    expect(results[5].status).toBe(429);
+    expect(results[5].body.error.message).toBe(
+      "Too many enquiries. Please try again later.",
+    );
+    expect(send).toHaveBeenCalledTimes(5);
+  });
+
   it("rejects invalid fields without sending an email", async () => {
     const send = vi.spyOn(SmtpEmailProvider.prototype, "send");
-    const app = createApp();
     const invalidRequests = [
       { ...validEnquiry, productId: 0 },
       { ...validEnquiry, productId: "8" },
@@ -52,7 +116,9 @@ describe("product enquiry API", () => {
     ];
 
     for (const body of invalidRequests) {
-      const result = await request(app).post("/api/enquiries").send(body);
+      const result = await request(createApp())
+        .post("/api/enquiries")
+        .send(body);
       expect(result.status).toBe(400);
     }
 

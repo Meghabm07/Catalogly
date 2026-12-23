@@ -19,6 +19,21 @@ describe("OpenAPI documentation", () => {
     expect(response.body.paths["/enquiries"].post.requestBody.required).toBe(
       true,
     );
+    expect(
+      response.body.paths["/enquiries"].post.responses["404"],
+    ).toBeDefined();
+    expect(
+      response.body.paths["/enquiries"].post.responses["429"],
+    ).toBeDefined();
+    expect(
+      response.body.paths["/enquiries"].post.responses["502"],
+    ).toBeDefined();
+    expect(
+      response.body.paths["/enquiries"].post.responses["504"],
+    ).toBeDefined();
+    expect(
+      response.body.paths["/products/featured"].get.responses["504"],
+    ).toBeDefined();
   });
 
   it("serves the Swagger UI", async () => {

@@ -148,6 +148,8 @@ before the `:id` route.
 - Detail route returns a clear not-found response for an unknown ID.
 - Product ID and category path parameters are Zod-validated in the
   validations layer before reaching controllers.
+- Upstream product requests time out after 10 seconds and return a clear
+  gateway-timeout response when exceeded.
 - OpenAPI documentation covers all product and category routes and is
   available through Swagger UI.
 - API tests cover each route, filtering, ranking and error responses.
@@ -234,6 +236,7 @@ products matching that term are shown.
 - Empty or whitespace-only input is not submitted.
 - Only products returned by the search API are displayed.
 - No-results and error states are clear.
+- Only the latest submitted search can update the displayed results.
 - Tests cover button submission, matching results and empty-results behavior.
 
 #### TASK-010: Build Product Details
@@ -257,7 +260,8 @@ information, including the enquiry action.
 #### TASK-011: Implement Enquiry API
 
 **Description:** Add `POST /api/enquiries`. Validate product ID, name, email
-and phone, then send the enquiry through `EmailSender`.
+and phone, resolve the product ID through the product repository, then send
+the enquiry through `EmailSender`.
 
 **Requirements:** FR-05; Requirements §3.  
 **Dependencies:** TASK-004, TASK-005.  
@@ -269,9 +273,14 @@ integration tests.
 **Completion and verification:**
 
 - Valid enquiries reach the configured Mailpit inbox.
+- Unknown product IDs return `404` and do not send an email.
+- The email includes the resolved product title and ID.
+- Enquiry submissions are limited to five requests per client IP per
+  15-minute window; excess requests return `429`.
 - Invalid fields return a client error; email failure returns a server error.
 - Success is returned only after the email provider accepts the message.
-- Tests cover validation, successful send and delivery failure.
+- Tests cover validation, unknown products, successful send and delivery
+  failure.
 
 #### TASK-012: Build Enquiry Form
 
@@ -312,6 +321,17 @@ acceptance criteria end to end and resolve regressions.
 - Run all tests, lint, type-check and production builds.
 - Confirm the client never calls Fake Store API directly.
 
+**Verification record (2026-12-23):**
+
+- [x] Live browser walkthrough covered home, category selection and ranking,
+      search results, product details, and enquiry submission.
+- [x] A synthetic enquiry was confirmed in Mailpit. A separate run against a
+      server with unavailable SMTP returned an error and did not show success.
+- [x] Client requests used the local API; Fake Store URLs were used only for
+      product images, not API requests.
+- [x] `npm test` passed (36 client tests, 36 server tests); root lint,
+      type-check and production build scripts passed.
+
 ### Phase 8: Documentation and Submission
 
 #### TASK-014: Prepare Reviewer Documentation
@@ -333,17 +353,16 @@ submission PR.
 - AI usage records tools, key prompts, mistakes caught and actual time spent.
 - PR description summarizes implementation, tests and trade-offs.
 
-## 5. Parallel Work
+**Documentation verification (2026-12-23):**
 
-- TASK-001 and TASK-002 can be initialized independently, but both land on
-  `main` before feature work.
-- TASK-004 (email provider) and TASK-005 (product provider and APIs) can
-  proceed in parallel once their prerequisites are merged.
-- After TASK-005 and TASK-006 are merged, TASK-007 and TASK-008 proceed
-  together on `feature/home-with-categories-page`; TASK-009 and TASK-010 may
-  proceed in parallel.
-- TASK-011 and TASK-012 proceed together on `feature/product-enquiry` after
-  their listed dependencies are merged.
+- [x] README covers clean setup, local services, environment settings, API
+      routes, and project checks.
+- [x] `DECISIONS.md` documents MVP assumptions, scope cuts, trade-offs, and
+      follow-up work.
+- [x] `AI_USAGE.md` records prompt themes, tools, corrections, and current
+      session elapsed time.
+- [x] Prettier check passed for all updated Markdown files.
+- PR creation is pending the user's commit and push of the current changes.
 
 ## 6. Definition of Done
 
