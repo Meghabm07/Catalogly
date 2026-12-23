@@ -36,6 +36,17 @@ describe('catalogue API client', () => {
     )
   })
 
+  it('resolves a relative base URL against the current origin', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse([]))
+    const client = createApiClient('/api', fetcher)
+
+    await client.get('categories', CategoriesSchema)
+
+    expect(String(fetcher.mock.calls[0][0])).toBe(
+      new URL('/api/categories', window.location.origin).toString(),
+    )
+  })
+
   it('sends JSON requests with POST and validates the response', async () => {
     const fetcher = vi
       .fn<typeof fetch>()

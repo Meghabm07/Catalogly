@@ -21,6 +21,9 @@ export function createApp(config: AppConfig = loadAppConfig()) {
   const app = express();
 
   app.disable("x-powered-by");
+  if (config.trustProxyHops > 0) {
+    app.set("trust proxy", config.trustProxyHops);
+  }
   app.use(helmet());
   app.use(cors({ origin: config.clientOrigin }));
   app.use(compression());

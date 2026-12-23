@@ -59,12 +59,63 @@ you are done with:
 docker compose down
 ```
 
+## Docker Compose and AWS EC2
+
+The root Compose file builds the client and API containers. Nginx serves the
+client and reverse-proxies `/api` to the server over Compose's private network;
+only the client port is published. Mailpit is included for captured enquiry
+emails, with its host ports bound to loopback.
+
+Run the containers locally:
+
+```sh
+cp .env.example .env
+docker compose up --build -d
+```
+
+Open <http://localhost:8080>. Check service status with
+`docker compose ps`, view logs with `docker compose logs -f client server`,
+and stop the stack with `docker compose down`. Compose exposes the Mailpit
+inbox at <http://localhost:8026>; the SMTP host port is 1026, both bound to
+loopback so the container stack can coexist with the host-based setup.
+
+For an EC2 deployment:
+
+1. Launch a Linux EC2 instance with Docker Engine and the Docker Compose
+   plugin installed, then clone the repository.
+2. Configure its security group to allow SSH only from your admin IP and TCP
+   port 80 from intended visitors. Do not expose ports 3001, 1025 or 8025.
+3. Copy `.env.example` to `.env`. Set `APP_PORT=80` and set `CLIENT_ORIGIN` to
+   the exact public origin, such as `http://<EC2-public-DNS>`. Keep
+   `TRUST_PROXY_HOPS=1` for the direct EC2-to-Nginx setup. Keep `.env` on the
+   instance only; it is ignored by Git.
+4. Start and verify the stack:
+
+   ```sh
+   docker compose up --build -d
+   docker compose ps
+   curl http://<EC2-public-DNS>/health
+   ```
+
+The API container is not published to the EC2 host; the browser reaches it
+through Nginx. Compose restarts containers unless stopped. HTTPS and domain
+certificates are not configured here; for public production use, terminate
+TLS with an AWS load balancer or a TLS-enabled reverse proxy and set
+`CLIENT_ORIGIN` to the HTTPS origin. If adding another trusted proxy hop,
+update `TRUST_PROXY_HOPS` and restrict direct access to the instance.
+
+The Compose defaults route enquiry email to Mailpit. The current SMTP adapter
+supports host and port configuration only; an authenticated relay such as
+Amazon SES requires adding SMTP authentication/TLS configuration before use.
+
 ## Configuration
 
 The checked-in `.env.example` files document the supported settings:
 
+- Root `.env.example`: Docker Compose host port, CORS origin, proxy hops,
+  Mailpit ports, product API, featured IDs and SMTP host/port.
 - `server/.env.example`: API port, client origin, product API URL, featured
-  product IDs, SMTP connection and sales inbox.
+  product IDs, trusted proxy hops, SMTP connection and sales inbox.
 - `client/.env.example`: backend API base URL.
 
 To customize settings, copy the examples to `server/.env` and
