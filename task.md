@@ -14,8 +14,8 @@ through a replaceable email provider.
   `main`, test it, and open a PR targeting `main`.
 - Merge prerequisite PRs before starting dependent tasks. Review each PR
   before merging. Do not develop features directly on `main`.
-- Suggested branches: `feature/email-provider`, `feature/product-apis`, `feature/home-page`,
-  `feature/category-page`, `feature/product-search`,
+- Suggested branches: `feature/email-provider`, `feature/product-apis`,
+  `feature/home-with-categories-page`, `feature/product-search`,
   `feature/product-details`, `feature/product-enquiry`.
 
 ## 3. Development Phases
@@ -162,7 +162,7 @@ the client.
 
 **Requirements:** Requirements §3–4.  
 **Dependencies:** TASK-001, TASK-005.  
-**Files:** `client/src/api/`, shared UI components and tests.  
+**Files:** `client/src/services/api/`, shared UI components and tests.
 **Branch/PR:** `feature/client-api`; open a PR to `main`.
 
 **Completion and verification:**
@@ -173,7 +173,8 @@ the client.
 
 ### Phase 5: Catalogue Features
 
-For TASK-007–TASK-010, build after TASK-006. These feature branches may run in
+Build TASK-007 and TASK-008 together after TASK-006 on
+`feature/home-with-categories-page`. TASK-009 and TASK-010 may proceed in
 parallel once their API contracts are merged.
 
 #### TASK-007: Build the Home Page
@@ -183,8 +184,10 @@ name and price. Product tiles link to product details.
 
 **Requirements:** FR-01.  
 **Dependencies:** TASK-006.  
-**Files:** `client/src/pages/home/`, product tile component and tests.  
-**Branch/PR:** `feature/home-page`; open a PR to `main`.
+**Files:** `client/src/pages/home/`, product tile component,
+`client/src/services/api/`, and tests.
+**Branch/PR:** `feature/home-with-categories-page`; open a combined PR to
+`main` for TASK-007 and TASK-008.
 
 **Completion and verification:**
 
@@ -199,8 +202,10 @@ highest-rated products first and remaining products after them.
 
 **Requirements:** FR-02.  
 **Dependencies:** TASK-006.  
-**Files:** `client/src/pages/category/`, category navigation and tests.  
-**Branch/PR:** `feature/category-page`; open a PR to `main`.
+**Files:** `client/src/pages/categories/`, `client/src/services/api/`, and
+tests.
+**Branch/PR:** `feature/home-with-categories-page`; open a combined PR to
+`main` for TASK-007 and TASK-008.
 
 **Completion and verification:**
 
@@ -323,8 +328,9 @@ submission PR.
   `main` before feature work.
 - TASK-004 (email provider) and TASK-005 (product provider and APIs) can
   proceed in parallel once their prerequisites are merged.
-- After TASK-005 and TASK-006 are merged, TASK-007–TASK-010 can proceed in
-  parallel.
+- After TASK-005 and TASK-006 are merged, TASK-007 and TASK-008 proceed
+  together on `feature/home-with-categories-page`; TASK-009 and TASK-010 may
+  proceed in parallel.
 - TASK-011 and frontend catalogue features can proceed in parallel once the
   enquiry API contract is agreed; TASK-012 waits for both.
 

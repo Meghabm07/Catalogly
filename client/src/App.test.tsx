@@ -21,7 +21,7 @@ describe('application shell', () => {
     await user.click(screen.getByRole('link', { name: 'Categories' }))
 
     expect(
-      screen.getByRole('heading', { name: 'Categories' }),
+      screen.getByRole('heading', { name: 'Shop by category' }),
     ).toBeInTheDocument()
   })
 })
