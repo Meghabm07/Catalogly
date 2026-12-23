@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError, createApiClient } from './apiClient'
-import type { Product } from './types'
+import { CategoriesSchema, ProductsSchema } from './types'
 
-const product: Product = {
+const product = {
   id: 1,
   title: 'Test product',
   description: 'A test product',
@@ -20,33 +20,18 @@ function jsonResponse(body: unknown, status = 200) {
 }
 
 describe('catalogue API client', () => {
-  it('uses the configured API base URL and validates product responses', async () => {
+  it('uses the configured base URL and validates successful responses', async () => {
     const fetcher = vi
       .fn<typeof fetch>()
       .mockResolvedValue(jsonResponse([product]))
     const client = createApiClient('http://localhost:3001/api', fetcher)
 
-    await expect(client.getFeaturedProducts()).resolves.toEqual([product])
+    await expect(
+      client.get('products/featured', ProductsSchema),
+    ).resolves.toEqual([product])
     expect(fetcher).toHaveBeenCalledOnce()
     expect(String(fetcher.mock.calls[0][0])).toBe(
       'http://localhost:3001/api/products/featured',
-    )
-  })
-
-  it('encodes category and search parameters in backend requests', async () => {
-    const fetcher = vi
-      .fn<typeof fetch>()
-      .mockImplementation(async () => jsonResponse([]))
-    const client = createApiClient('http://localhost:3001/api', fetcher)
-
-    await client.getCategoryProducts('women/clothing')
-    await client.searchProducts('blue shirt')
-
-    expect(String(fetcher.mock.calls[0][0])).toBe(
-      'http://localhost:3001/api/categories/women%2Fclothing/products',
-    )
-    expect(String(fetcher.mock.calls[1][0])).toBe(
-      'http://localhost:3001/api/products/search?q=blue+shirt',
     )
   })
 
@@ -64,7 +49,9 @@ describe('catalogue API client', () => {
       failedFetcher,
     )
 
-    await expect(failedClient.getCategories()).rejects.toMatchObject({
+    await expect(
+      failedClient.get('categories', CategoriesSchema),
+    ).rejects.toMatchObject({
       name: 'ApiError',
       status: 502,
       message: 'Product service unavailable',
@@ -78,18 +65,20 @@ describe('catalogue API client', () => {
       malformedFetcher,
     )
 
-    await expect(malformedClient.getFeaturedProducts()).rejects.toBeInstanceOf(
-      ApiError,
-    )
+    await expect(
+      malformedClient.get('products/featured', ProductsSchema),
+    ).rejects.toBeInstanceOf(ApiError)
   })
 
-  it('reports network failures without returning fallback data', async () => {
+  it('reports network failures instead of returning fallback data', async () => {
     const fetcher = vi
       .fn<typeof fetch>()
       .mockRejectedValue(new Error('Connection refused'))
     const client = createApiClient('http://localhost:3001/api', fetcher)
 
-    await expect(client.getCategories()).rejects.toMatchObject({
+    await expect(
+      client.get('categories', CategoriesSchema),
+    ).rejects.toMatchObject({
       name: 'ApiError',
       message: 'Could not reach the catalogue API: Connection refused',
     })

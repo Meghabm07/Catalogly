@@ -1,6 +1,4 @@
 import { z } from 'zod'
-import { CategoriesSchema, ProductSchema, ProductsSchema } from './types'
-import type { Product } from './types'
 
 const DEFAULT_API_BASE_URL = 'http://localhost:3001/api'
 
@@ -65,9 +63,7 @@ export function createApiClient(
       throw new ApiError(
         `Could not reach the catalogue API${details}`,
         undefined,
-        {
-          cause: error,
-        },
+        { cause: error },
       )
     }
 
@@ -100,28 +96,7 @@ export function createApiClient(
     return result.data
   }
 
-  return {
-    getFeaturedProducts: (): Promise<Product[]> =>
-      get('products/featured', ProductsSchema),
-    getCategories: (): Promise<string[]> => get('categories', CategoriesSchema),
-    getCategoryProducts: (category: string): Promise<Product[]> =>
-      get(
-        `categories/${encodeURIComponent(category)}/products`,
-        ProductsSchema,
-      ),
-    searchProducts: (query: string): Promise<Product[]> =>
-      get(
-        `products/search?${new URLSearchParams({ q: query })}`,
-        ProductsSchema,
-      ),
-    getProduct: (id: number): Promise<Product> => {
-      if (!Number.isSafeInteger(id) || id < 1) {
-        throw new ApiError('Product ID must be a positive integer', undefined)
-      }
-
-      return get(`products/${id}`, ProductSchema)
-    },
-  }
+  return { get }
 }
 
 export const apiClient = createApiClient()
