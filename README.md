@@ -166,9 +166,11 @@ npm run typecheck
 npm run build
 ```
 
-GitHub Actions runs the same checks for pull requests targeting `main` and
-pushes to `main`. The CI job installs dependencies from both lockfiles; it
-does not require Docker, Mailpit, or live upstream services.
+GitHub Actions runs independent client and server jobs for pull requests
+targeting `main` and pushes to `main`. Both jobs run lint, formatting, tests,
+type checks and production builds, and fail dependency audits at high or
+critical severity. They do not require Docker, Mailpit, or live product/email
+providers.
 
 ## Architecture and project notes
 

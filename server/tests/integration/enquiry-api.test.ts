@@ -18,6 +18,7 @@ const validEnquiry = {
   name: "Alex Customer",
   email: "alex@example.com",
   phone: "+1 (555) 123-4567",
+  message: "I would like to know more about this product.",
 };
 
 function productResponse(status = 200) {
@@ -59,9 +60,29 @@ describe("product enquiry API", () => {
         "Name: Alex Customer",
         "Email: alex@example.com",
         "Phone: +1 (555) 123-4567",
+        "Message: I would like to know more about this product.",
       ].join("\n"),
       replyTo: "alex@example.com",
     });
+  });
+
+  it("accepts an omitted phone number and includes the message in the email", async () => {
+    const send = vi
+      .spyOn(SmtpEmailProvider.prototype, "send")
+      .mockResolvedValue();
+
+    const result = await request(createApp())
+      .post("/api/enquiries")
+      .send({ ...validEnquiry, phone: "" });
+
+    expect(result.status).toBe(201);
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: expect.stringContaining(
+          "Phone: Not provided\nMessage: I would like to know more about this product.",
+        ),
+      }),
+    );
   });
 
   it("returns not found without sending email when the product does not exist", async () => {
@@ -110,6 +131,8 @@ describe("product enquiry API", () => {
       { ...validEnquiry, productId: "8" },
       { ...validEnquiry, name: "   " },
       { ...validEnquiry, email: "not-an-email" },
+      { ...validEnquiry, message: "   " },
+      { ...validEnquiry, message: "x".repeat(2001) },
       { ...validEnquiry, phone: "123" },
       { ...validEnquiry, phone: "abc defg" },
       { ...validEnquiry, phone: "234234234232342342324234" },

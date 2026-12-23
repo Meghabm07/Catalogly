@@ -72,6 +72,12 @@ export class FakeStoreProductRepository implements ProductRepository {
       if (allowNotFound && response.status === 404) {
         return undefined;
       }
+      if (response.status === 429) {
+        throw new HttpError(503, "Product service rate limit exceeded");
+      }
+      if (response.status >= 500) {
+        throw new HttpError(503, "Product service is temporarily unavailable");
+      }
       if (!response.ok) {
         throw new HttpError(
           502,

@@ -86,6 +86,25 @@ describe("product and category API", () => {
     ]);
   });
 
+  it("breaks equal rating ties by rating count in descending order", async () => {
+    fetcher.mockResolvedValueOnce(
+      response([
+        makeProduct(11, "apparel", 4),
+        makeProduct(15, "apparel", 4),
+        makeProduct(13, "apparel", 4),
+      ]),
+    );
+
+    const result = await request(createApp()).get(
+      "/api/categories/apparel/products",
+    );
+
+    expect(result.status).toBe(200);
+    expect(result.body.map((product: Product) => product.id)).toEqual([
+      15, 13, 11,
+    ]);
+  });
+
   it("removes duplicate product IDs from category results", async () => {
     fetcher.mockResolvedValueOnce(response([...products, products[0]]));
 
@@ -164,14 +183,16 @@ describe("product and category API", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("reports upstream failures instead of returning success-shaped data", async () => {
+  it("reports temporarily unavailable upstream services", async () => {
     fetcher.mockResolvedValueOnce(
       new Response(null, { status: 503, statusText: "Unavailable" }),
     );
 
     const result = await request(createApp()).get("/api/products/featured");
 
-    expect(result.status).toBe(502);
-    expect(result.body.error.message).toBe("Product service returned HTTP 503");
+    expect(result.status).toBe(503);
+    expect(result.body.error.message).toBe(
+      "Product service is temporarily unavailable",
+    );
   });
 });

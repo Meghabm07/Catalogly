@@ -25,7 +25,8 @@ const create: RequestHandler = async (req, res) => {
       `Product ID: ${enquiry.productId}`,
       `Name: ${enquiry.name}`,
       `Email: ${enquiry.email}`,
-      `Phone: ${enquiry.phone}`,
+      `Phone: ${enquiry.phone || "Not provided"}`,
+      `Message: ${enquiry.message}`,
     ].join("\n"),
     replyTo: enquiry.email,
   });

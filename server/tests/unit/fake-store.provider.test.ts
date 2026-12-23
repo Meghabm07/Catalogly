@@ -67,7 +67,7 @@ describe("FakeStoreProductRepository", () => {
     await expect(repository.findById(999)).resolves.toBeUndefined();
   });
 
-  it("surfaces upstream HTTP and invalid-data failures as gateway errors", async () => {
+  it("maps upstream transient failures to 503 and invalid data to 502", async () => {
     const failedFetcher = vi
       .fn<typeof fetch>()
       .mockResolvedValue(new Response(null, { status: 503 }));
@@ -77,8 +77,21 @@ describe("FakeStoreProductRepository", () => {
     );
 
     await expect(failedRepository.findAll()).rejects.toMatchObject({
-      statusCode: 502,
-      message: "Product service returned HTTP 503",
+      statusCode: 503,
+      message: "Product service is temporarily unavailable",
+    });
+
+    const rateLimitedFetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(null, { status: 429 }));
+    const rateLimitedRepository = new FakeStoreProductRepository(
+      "https://fakestoreapi.com",
+      rateLimitedFetcher,
+    );
+
+    await expect(rateLimitedRepository.findAll()).rejects.toMatchObject({
+      statusCode: 503,
+      message: "Product service rate limit exceeded",
     });
 
     const invalidFetcher = vi

@@ -29,7 +29,8 @@ view details and submit enquiries.
 
 ### FR-05: Product Enquiry
 
-- Collect and validate customer details.
+- Collect and validate the customer's name, email and message; phone is
+  optional.
 - Send an email to the sales inbox.
 - Show confirmation only after successful submission.
 
@@ -55,7 +56,7 @@ view details and submit enquiries.
 
 - Five featured product IDs are configured.
 - Search is case-insensitive and matches title, description and category.
-- Enquiry requires name, email and phone.
+- Enquiry requires name, email and message; phone is optional.
 - Local email is captured without sending to a real sales inbox.
 
 ## 6. Out of Scope

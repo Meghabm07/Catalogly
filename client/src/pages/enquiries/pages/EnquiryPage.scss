@@ -125,7 +125,8 @@
       font-weight: 600;
     }
 
-    input {
+    input,
+    textarea {
       width: 100%;
       min-height: 2.75rem;
       border: 1px solid var(--color-border);
@@ -144,6 +145,11 @@
       &[aria-invalid='true'] {
         border-color: #b42335;
       }
+    }
+
+    textarea {
+      min-height: 8rem;
+      resize: vertical;
     }
   }
 

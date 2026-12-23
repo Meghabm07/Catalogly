@@ -51,7 +51,7 @@ describe('EnquiryPage', () => {
     )
     expect(screen.getByText('Name is required.')).toBeInTheDocument()
     expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument()
-    expect(screen.getByText('Enter a valid phone number.')).toBeInTheDocument()
+    expect(screen.getByText('Message is required.')).toBeInTheDocument()
     expect(submit).not.toHaveBeenCalled()
   })
 
@@ -69,7 +69,11 @@ describe('EnquiryPage', () => {
     await screen.findByRole('heading', { name: 'Lightweight Jacket' })
     await user.type(screen.getByLabelText('Name'), 'Alex Customer')
     await user.type(screen.getByLabelText('Email'), 'alex@example.com')
-    await user.type(screen.getByLabelText('Phone'), '+1 (555) 123-4567')
+    await user.type(screen.getByLabelText(/Phone/), '+1 (555) 123-4567')
+    await user.type(
+      screen.getByLabelText('Message'),
+      'I would like to know more about this product.',
+    )
     await user.click(screen.getByRole('button', { name: 'Send enquiry' }))
 
     expect(submit).toHaveBeenCalledWith({
@@ -77,6 +81,7 @@ describe('EnquiryPage', () => {
       name: 'Alex Customer',
       email: 'alex@example.com',
       phone: '+1 (555) 123-4567',
+      message: 'I would like to know more about this product.',
     })
     expect(
       screen.queryByRole('heading', { name: 'Thank you, Alex Customer.' }),
@@ -100,6 +105,28 @@ describe('EnquiryPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('submits a valid enquiry when the optional phone is blank', async () => {
+    const user = userEvent.setup()
+    const submit = vi
+      .spyOn(enquiryApi, 'submit')
+      .mockResolvedValue({ message: 'Enquiry sent successfully.' })
+
+    renderEnquiryPage()
+
+    await screen.findByRole('heading', { name: 'Lightweight Jacket' })
+    await user.type(screen.getByLabelText('Name'), 'Alex Customer')
+    await user.type(screen.getByLabelText('Email'), 'alex@example.com')
+    await user.type(
+      screen.getByLabelText('Message'),
+      'I would like to know more about this product.',
+    )
+    await user.click(screen.getByRole('button', { name: 'Send enquiry' }))
+
+    expect(await screen.findByText('Enquiry received')).toBeInTheDocument()
+    expect(submit).toHaveBeenCalledOnce()
+    expect(submit.mock.calls[0][0].phone).toBeUndefined()
+  })
+
   it('rejects phone numbers longer than 15 digits', async () => {
     const user = userEvent.setup()
     const submit = vi.spyOn(enquiryApi, 'submit')
@@ -109,7 +136,11 @@ describe('EnquiryPage', () => {
     await screen.findByRole('heading', { name: 'Lightweight Jacket' })
     await user.type(screen.getByLabelText('Name'), 'Alex Customer')
     await user.type(screen.getByLabelText('Email'), 'alex@example.com')
-    await user.type(screen.getByLabelText('Phone'), '234234234232342342324234')
+    await user.type(screen.getByLabelText(/Phone/), '234234234232342342324234')
+    await user.type(
+      screen.getByLabelText('Message'),
+      'I would like to know more about this product.',
+    )
     await user.click(screen.getByRole('button', { name: 'Send enquiry' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -132,7 +163,11 @@ describe('EnquiryPage', () => {
     await screen.findByRole('heading', { name: 'Lightweight Jacket' })
     await user.type(screen.getByLabelText('Name'), 'Alex Customer')
     await user.type(screen.getByLabelText('Email'), 'alex@example.com')
-    await user.type(screen.getByLabelText('Phone'), '+1 (555) 123-4567')
+    await user.type(screen.getByLabelText(/Phone/), '+1 (555) 123-4567')
+    await user.type(
+      screen.getByLabelText('Message'),
+      'I would like to know more about this product.',
+    )
     await user.click(screen.getByRole('button', { name: 'Send enquiry' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(

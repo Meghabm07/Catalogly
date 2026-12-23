@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  checks:
-    name: Lint, format, test, and build
+  client-checks:
+    name: Client checks
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -23,27 +23,60 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            client/package-lock.json
-            server/package-lock.json
-
-      - name: Install server dependencies
-        run: npm ci --prefix server
+          cache-dependency-path: client/package-lock.json
 
       - name: Install client dependencies
         run: npm ci --prefix client
 
-      - name: Lint
-        run: npm run lint
+      - name: Audit dependencies
+        run: npm --prefix client audit --audit-level=high
 
-      - name: Check formatting
-        run: npm run format:check
+      - name: Lint
+        run: npm --prefix client run lint
 
       - name: Test
-        run: npm test
+        run: npm --prefix client test
+
+      - name: Check formatting
+        run: npm --prefix client run format:check
 
       - name: Type-check
-        run: npm run typecheck
+        run: npm --prefix client run typecheck
 
       - name: Build
-        run: npm run build
+        run: npm --prefix client run build
+
+  server-checks:
+    name: Server checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install server dependencies
+        run: npm ci --prefix server
+
+      - name: Audit dependencies
+        run: npm --prefix server audit --audit-level=high
+
+      - name: Lint
+        run: npm --prefix server run lint
+
+      - name: Test
+        run: npm --prefix server test
+
+      - name: Check formatting
+        run: npm --prefix server run format:check
+
+      - name: Type-check
+        run: npm --prefix server run typecheck
+
+      - name: Build
+        run: npm --prefix server run build

@@ -31,6 +31,8 @@ paths:
                   $ref: "#/components/schemas/Product"
         "502":
           $ref: "#/components/responses/UpstreamError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /products/search:
@@ -59,6 +61,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "502":
           $ref: "#/components/responses/UpstreamError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /products/{id}:
@@ -86,6 +90,8 @@ paths:
           $ref: "#/components/responses/NotFound"
         "502":
           $ref: "#/components/responses/UpstreamError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /categories:
@@ -104,13 +110,15 @@ paths:
                   type: string
         "502":
           $ref: "#/components/responses/UpstreamError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /categories/{category}/products:
     get:
       tags: [Categories]
       summary: List products in a category
-      description: Returns the five highest-rated products first, then the remaining products.
+      description: Returns the five highest-rated products first; ties are broken by rating count descending.
       operationId: getCategoryProducts
       parameters:
         - in: path
@@ -133,13 +141,15 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "502":
           $ref: "#/components/responses/UpstreamError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /enquiries:
     post:
       tags: [Enquiries]
       summary: Submit a product enquiry
-      description: The product must exist; its title is included in the enquiry email.
+      description: Name, email, and message are required; phone is optional. The product must exist and its title is included in the enquiry email.
       operationId: submitProductEnquiry
       requestBody:
         required: true
@@ -162,6 +172,8 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "502":
           $ref: "#/components/responses/UpstreamError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
         "500":
@@ -213,7 +225,7 @@ components:
               example: 120
     EnquiryRequest:
       type: object
-      required: [productId, name, email, phone]
+      required: [productId, name, email, message]
       properties:
         productId:
           type: integer
@@ -232,11 +244,16 @@ components:
           example: alex@example.com
         phone:
           type: string
-          description: Phone number with 7 to 15 digits, formatting characters optional
+          description: Optional phone number with 7 to 15 digits; formatting characters are optional
           minLength: 7
           maxLength: 30
           pattern: '^\+?[0-9(). -]+$'
           example: +1 (555) 123-4567
+        message:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          example: I would like to know more about availability.
     EnquiryResponse:
       type: object
       required: [message]
@@ -272,7 +289,13 @@ components:
           schema:
             $ref: "#/components/schemas/ApiError"
     UpstreamError:
-      description: Product provider is unavailable or returned invalid data
+      description: Product provider returned an unexpected response or invalid data
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    ServiceUnavailable:
+      description: Product provider is rate limited or temporarily unavailable
       content:
         application/json:
           schema:

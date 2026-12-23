@@ -95,15 +95,17 @@ from URLs returned in product data.
 - `GET /api/products/featured` — return configured featured products.
 - `GET /api/categories` — available categories.
 - `GET /api/categories/:category/products` — category products, highest-rated
-  first.
+  first, then rating count descending for ties.
 - `GET /api/products/search?q=...` — search title, description and category.
 - `GET /api/products/:id` — product details.
 - `POST /api/enquiries` — validate details, confirm the product exists, and
   send an enquiry with the product title.
 
-Enquiry body: `{ productId, name, email, phone }`. Return success only after
-the email provider accepts the message. Return clear client errors for invalid
-input and server errors when a provider fails.
+Enquiry body: `{ productId, name, email, phone?, message }`. Name, email and
+message are required; phone is optional. Return success only after the email
+provider accepts the message. Return clear client errors for invalid input,
+`502` for invalid upstream responses and `503` when the product provider is
+rate-limited or temporarily unavailable.
 Limit each client IP to five enquiry submissions per 15-minute window.
 Product-provider requests have a 10-second timeout.
 Product and category endpoints use separate routers. Validate product IDs and
@@ -115,7 +117,8 @@ Swagger UI at `/api-docs` and the raw specification at `/api-docs.json`.
 
 - A `ProductRepository` fetches and normalizes Fake Store API data. Client requests never access the external API directly.
 - A `FeaturedProducts` setting supplies the five home-page product IDs.
-- Category products are ranked by rating by the backend.
+- Category products are ranked by rating, then rating count descending for
+  ties.
 - An `EmailSender` interface sends validated enquiry details to the configured sales inbox. Use local SMTP capture in development; another provider can be added without changing the client.
 - Read API URLs, featured IDs, sales inbox and SMTP settings from environment configuration.
 
