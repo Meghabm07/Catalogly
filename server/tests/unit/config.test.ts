@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { loadAppConfig } from "../../src/config/app.config.js";
+
+describe("loadAppConfig", () => {
+  it("loads a valid configuration", () => {
+    expect(loadAppConfig({ PORT: "4000", NODE_ENV: "test" })).toEqual({
+      port: 4000,
+      nodeEnv: "test",
+      clientOrigin: "http://localhost:5173",
+    });
+  });
+
+  it("rejects an invalid port", () => {
+    expect(() => loadAppConfig({ PORT: "not-a-port" })).toThrow(/Invalid PORT/);
+  });
+
+  it("rejects an invalid environment", () => {
+    expect(() => loadAppConfig({ NODE_ENV: "staging" })).toThrow(
+      /Invalid NODE_ENV/,
+    );
+  });
+
+  it("rejects an invalid client origin", () => {
+    expect(() => loadAppConfig({ CLIENT_ORIGIN: "not-a-url" })).toThrow(
+      /CLIENT_ORIGIN/,
+    );
+  });
+});
