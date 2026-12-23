@@ -1,0 +1,12 @@
+{
+  "name": "catalogly",
+  "private": true,
+  "scripts": {
+    "client": "npm --prefix client run dev",
+    "server": "npm --prefix server run dev",
+    "build": "npm --prefix client run build && npm --prefix server run build",
+    "test": "npm --prefix client test && npm --prefix server test",
+    "lint": "npm --prefix client lint && npm --prefix server lint",
+    "typecheck": "npm --prefix client typecheck && npm --prefix server typecheck"
+  }
+}
