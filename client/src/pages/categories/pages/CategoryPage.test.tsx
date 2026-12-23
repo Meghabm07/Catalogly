@@ -65,12 +65,74 @@ describe('CategoryPage', () => {
     expect(productApi.getCategoryProducts).toHaveBeenCalledWith('Apparel')
   })
 
+  it('sorts products by price or rating as soon as the option changes', async () => {
+    const user = userEvent.setup()
+    const unsortedProducts = [
+      products[3],
+      products[0],
+      products[2],
+      products[1],
+      products[6],
+      products[4],
+      products[5],
+    ]
+    vi.spyOn(productApi, 'getCategories').mockResolvedValue(['Apparel'])
+    vi.spyOn(productApi, 'getCategoryProducts').mockResolvedValue(
+      unsortedProducts,
+    )
+
+    renderCategoryPage()
+
+    await screen.findByRole('region', { name: 'Top rated' })
+    const sortSelect = screen.getByLabelText('Sort products')
+    expect(sortSelect).toHaveValue('top-rated')
+    expect(
+      screen.getAllByRole('option').map((option) => option.textContent),
+    ).toEqual([
+      'Default (Top Rated)',
+      'Price: Low to High',
+      'Price: High to Low',
+      'Rating: High to Low',
+    ])
+
+    await user.selectOptions(sortSelect, 'price-ascending')
+    let productsRegion = screen.getByRole('region', {
+      name: 'Products in Apparel',
+    })
+    expect(within(productsRegion).getAllByRole('link')[0]).toHaveAttribute(
+      'href',
+      '/products/1',
+    )
+
+    await user.selectOptions(sortSelect, 'price-descending')
+    productsRegion = screen.getByRole('region', {
+      name: 'Products in Apparel',
+    })
+    expect(within(productsRegion).getAllByRole('link')[0]).toHaveAttribute(
+      'href',
+      '/products/7',
+    )
+
+    await user.selectOptions(sortSelect, 'rating-descending')
+    const topRated = screen.getByRole('region', { name: 'Top rated' })
+    expect(within(topRated).getAllByRole('link')[0]).toHaveAttribute(
+      'href',
+      '/products/1',
+    )
+    expect(within(topRated).getAllByRole('link')[4]).toHaveAttribute(
+      'href',
+      '/products/5',
+    )
+    expect(productApi.getCategoryProducts).toHaveBeenCalledOnce()
+  })
+
   it('paginates category products without repeating the top-rated group', async () => {
     const user = userEvent.setup()
     const manyProducts: Product[] = Array.from({ length: 10 }, (_, index) => ({
       ...products[0],
       id: index + 1,
       title: `Category product ${index + 1}`,
+      price: (index + 1) * 10,
     }))
     vi.spyOn(productApi, 'getCategories').mockResolvedValue(['Apparel'])
     vi.spyOn(productApi, 'getCategoryProducts').mockResolvedValue(manyProducts)
@@ -97,6 +159,44 @@ describe('CategoryPage', () => {
       screen.getByRole('link', { name: /Category product 9/ }),
     ).toHaveAttribute('href', '/products/9')
     expect(screen.getByText('Page 2 of 2')).toBeInTheDocument()
+  })
+
+  it('resets pagination to the first page when the sort order changes', async () => {
+    const user = userEvent.setup()
+    const manyProducts: Product[] = Array.from({ length: 10 }, (_, index) => ({
+      ...products[0],
+      id: index + 1,
+      title: `Category product ${index + 1}`,
+      price: (index + 1) * 10,
+    }))
+    vi.spyOn(productApi, 'getCategories').mockResolvedValue(['Apparel'])
+    vi.spyOn(productApi, 'getCategoryProducts').mockResolvedValue(manyProducts)
+
+    renderCategoryPage()
+
+    await screen.findByText('Page 1 of 2')
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument()
+
+    await user.selectOptions(
+      screen.getByLabelText('Sort products'),
+      'price-descending',
+    )
+
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument()
+    const productsRegion = screen.getByRole('region', {
+      name: 'Products in Apparel',
+    })
+    expect(
+      within(productsRegion).getByRole('link', {
+        name: /Category product 10/,
+      }),
+    ).toHaveAttribute('href', '/products/10')
+    expect(
+      within(productsRegion).queryByRole('link', {
+        name: /Category product 2/,
+      }),
+    ).not.toBeInTheDocument()
   })
 
   it('shows an invalid-category state without requesting category products', async () => {

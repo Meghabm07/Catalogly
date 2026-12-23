@@ -102,6 +102,8 @@ Product data and email delivery are implemented behind provider interfaces. This
   behavior.
 - **Browsing UX:** Category and search results use client-side pagination
   (eight products per page) because the API returns complete result lists.
+  Category sorting is client-side: default top-rated, price low-to-high,
+  price high-to-low, or rating high-to-low; changing the sort resets the page.
   Product detail pages show only API-provided fields; inventory, specifications
   and cart data are not invented.
 - **Container deployment:** Docker Compose builds the client and API for a
