@@ -7,6 +7,8 @@ import { EnquiryRequestSchema } from '../../../services/api/enquiryApi'
 import type { EnquiryRequest } from '../../../services/api/enquiryApi'
 import { enquiryApi } from '../../../services/api/enquiryApi'
 import { productApi } from '../../../services/api/productApi'
+import { ProductDetailsSkeleton } from '../../../components/common/Skeletons/Skeletons'
+import { ProductImage } from '../../../components/products/ProductImage/ProductImage'
 import './EnquiryPage.scss'
 
 type ProductState =
@@ -135,7 +137,7 @@ export function EnquiryPage() {
       : { status: 'loading' as const }
 
   if (currentProductState.status === 'loading') {
-    return <p role="status">Loading product details...</p>
+    return <ProductDetailsSkeleton label="Loading product details..." />
   }
 
   if (currentProductState.status === 'error') {
@@ -189,7 +191,7 @@ export function EnquiryPage() {
         aria-labelledby="enquiry-product-heading"
         className="enquiry-product"
       >
-        <img alt="" src={product.image} />
+        <ProductImage alt="" src={product.image} />
         <div>
           <p className="enquiry-product__eyebrow">Your enquiry is about</p>
           <h2 id="enquiry-product-heading">{product.title}</h2>

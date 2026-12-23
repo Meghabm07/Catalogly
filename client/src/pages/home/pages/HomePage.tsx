@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import type { Product } from '../../../services/api/productApi'
 import { productApi } from '../../../services/api/productApi'
 import { ProductTile } from '../../../components/products/ProductTile/ProductTile'
+import { ProductImage } from '../../../components/products/ProductImage/ProductImage'
+import { ProductGridSkeleton } from '../../../components/common/Skeletons/Skeletons'
 import './HomePage.scss'
 
 type FeaturedProductsState =
@@ -44,19 +46,48 @@ export function HomePage() {
     }
   }, [])
 
+  const heroProduct =
+    featuredProducts.status === 'success'
+      ? featuredProducts.products[0]
+      : undefined
+
   return (
     <div className="home-page">
       <section aria-labelledby="home-heading" className="home-intro">
-        <p className="home-intro__eyebrow">Find something you'll love</p>
-        <h1 id="home-heading">Welcome to the catalogue</h1>
-        <p>Explore a handpicked selection of products from our catalogue.</p>
-        <div className="home-intro__actions">
-          <Link className="button button--primary" to="/categories">
-            Browse categories
-          </Link>
-          <Link className="button button--secondary" to="/search">
-            Search products
-          </Link>
+        <div className="home-intro__content">
+          <p className="home-intro__eyebrow">Find something you'll love</p>
+          <h1 id="home-heading">Welcome to the catalogue</h1>
+          <p>
+            Explore a handpicked selection of products and find your next
+            favourite.
+          </p>
+          <div className="home-intro__actions">
+            <Link className="button button--accent" to="/categories">
+              Browse categories
+            </Link>
+            <Link className="button button--secondary" to="/search">
+              Search products
+            </Link>
+          </div>
+        </div>
+        <div className="home-intro__visual">
+          {heroProduct ? (
+            <div className="home-intro__product">
+              <ProductImage
+                alt=""
+                className="home-intro__image"
+                loading="eager"
+                src={heroProduct.image}
+              />
+            </div>
+          ) : (
+            <div aria-hidden="true" className="home-intro__art">
+              <span />
+              <span />
+              <span />
+            </div>
+          )}
+          <span className="home-intro__visual-note">Curated for you</span>
         </div>
       </section>
 
@@ -70,7 +101,7 @@ export function HomePage() {
         </div>
 
         {featuredProducts.status === 'loading' && (
-          <p role="status">Loading featured products...</p>
+          <ProductGridSkeleton label="Loading featured products..." />
         )}
         {featuredProducts.status === 'error' && (
           <p role="alert">{featuredProducts.message}</p>

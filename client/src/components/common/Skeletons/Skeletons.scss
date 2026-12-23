@@ -1,0 +1,127 @@
+.product-grid-skeleton__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-4);
+}
+
+.product-tile-skeleton,
+.product-details-skeleton {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.product-tile-skeleton {
+  display: grid;
+  min-height: 21rem;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+
+  &__image,
+  &__line,
+  &__action,
+  .skeleton-line {
+    display: block;
+    border-radius: var(--radius-small);
+    background: linear-gradient(100deg, #edf0f7 25%, #f8f9fc 40%, #edf0f7 60%);
+    background-size: 220% 100%;
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  }
+
+  &__image {
+    min-height: 12rem;
+    margin-bottom: var(--space-2);
+  }
+
+  &__line {
+    height: 0.9rem;
+
+    &--short {
+      width: 58%;
+    }
+  }
+
+  &__action {
+    height: 2.4rem;
+    margin-top: var(--space-2);
+  }
+}
+
+.product-details-skeleton {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  padding: clamp(1rem, 4vw, 2rem);
+
+  &__image {
+    min-height: 25rem;
+    border-radius: var(--radius-small);
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+
+  &__image,
+  .skeleton-line {
+    background: linear-gradient(100deg, #edf0f7 25%, #f8f9fc 40%, #edf0f7 60%);
+    background-size: 220% 100%;
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  }
+}
+
+.skeleton-line {
+  height: 1rem;
+  border-radius: var(--radius-small);
+
+  &--short {
+    width: 30%;
+  }
+
+  &--medium {
+    width: 68%;
+  }
+
+  &--title {
+    width: 86%;
+    height: 2.5rem;
+  }
+
+  &--button {
+    width: 12rem;
+    height: 2.75rem;
+    margin-top: var(--space-4);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position-x: -220%;
+  }
+}
+
+@media (max-width: 48rem) {
+  .product-details-skeleton {
+    grid-template-columns: minmax(0, 1fr);
+
+    &__image {
+      min-height: 16rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-tile-skeleton__image,
+  .product-tile-skeleton__line,
+  .product-tile-skeleton__action,
+  .product-details-skeleton__image,
+  .skeleton-line {
+    animation: none;
+  }
+}

@@ -1,9 +1,10 @@
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Product } from '../../../services/api/productApi'
 import { productApi } from '../../../services/api/productApi'
+import { Header } from '../../../components/layout/Header/Header'
 import { SearchPage } from './SearchPage'
 
 const products: Product[] = [
@@ -18,11 +19,20 @@ const products: Product[] = [
   },
 ]
 
-function renderSearchPage() {
+function renderSearchPage(initialEntry = '/') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <SearchPage />
     </MemoryRouter>,
+  )
+}
+
+function HeaderSearchRoute() {
+  return (
+    <>
+      <Header />
+      <SearchPage />
+    </>
   )
 }
 
@@ -85,6 +95,67 @@ describe('SearchPage', () => {
     expect(
       screen.getByRole('link', { name: /Lightweight Jacket/ }),
     ).toHaveAttribute('href', '/products/8')
+  })
+
+  it('paginates search results', async () => {
+    const user = userEvent.setup()
+    const manyProducts: Product[] = Array.from({ length: 10 }, (_, index) => ({
+      ...products[0],
+      id: index + 1,
+      title: `Search result ${index + 1}`,
+    }))
+    vi.spyOn(productApi, 'searchProducts').mockResolvedValue(manyProducts)
+
+    renderSearchPage()
+
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search products' }),
+      'boots',
+    )
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+
+    const results = await screen.findByRole('region', {
+      name: 'Results for "boots"',
+    })
+    expect(within(results).getAllByRole('link')).toHaveLength(8)
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+
+    expect(within(results).getAllByRole('link')).toHaveLength(2)
+    expect(
+      within(results).getByRole('link', { name: /Search result 9/ }),
+    ).toHaveAttribute('href', '/products/9')
+    expect(
+      within(results).queryByText('Search result 1', { exact: true }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument()
+  })
+
+  it('searches the entered term from the global header', async () => {
+    const user = userEvent.setup()
+    const searchProducts = vi
+      .spyOn(productApi, 'searchProducts')
+      .mockResolvedValue(products)
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route element={<HeaderSearchRoute />} path="*" />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search the catalogue' }),
+      '  jacket  ',
+    )
+    await user.click(screen.getByRole('button', { name: 'Search catalogue' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Results for "jacket"' }),
+    ).toBeInTheDocument()
+    expect(searchProducts).toHaveBeenCalledWith('jacket')
   })
 
   it('shows a clear no-results state', async () => {

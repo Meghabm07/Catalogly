@@ -70,6 +70,7 @@ describe('HomePage', () => {
     ).toHaveAttribute('src', featuredProducts[0].image)
     expect(screen.getByText('$109.95')).toBeInTheDocument()
     expect(screen.getByText('$55.99')).toBeInTheDocument()
+    expect(screen.getAllByText('View Details')).toHaveLength(2)
     expect(
       screen.getByRole('link', { name: /Everyday Rucksack/ }),
     ).toHaveAttribute('href', '/products/1')

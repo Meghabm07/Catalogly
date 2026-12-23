@@ -1,15 +1,17 @@
 .enquiry-page {
   display: grid;
   gap: var(--space-6);
-  max-width: 56rem;
+  max-width: 64rem;
   margin-inline: auto;
 }
 
 .enquiry-header {
-  border-radius: var(--radius-medium);
+  border: 1px solid #e8ebf3;
+  border-radius: var(--radius-large);
   background:
-    radial-gradient(ellipse at 92% 10%, rgb(227 27 52 / 14%), transparent 32%),
-    linear-gradient(120deg, var(--color-primary-subtle), var(--color-surface));
+    radial-gradient(ellipse at 88% 16%, rgb(227 27 52 / 9%), transparent 28%),
+    linear-gradient(120deg, #f1f3fc, #fff 76%);
+  box-shadow: var(--shadow-card);
   padding: clamp(1.5rem, 5vw, 3rem);
 
   h1 {
@@ -49,15 +51,19 @@
   align-items: center;
   gap: var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
+  border-radius: var(--radius-large);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   padding: var(--space-4);
 
   img {
     width: 4.5rem;
     height: 4.5rem;
     flex: 0 0 auto;
+    border-radius: var(--radius-small);
+    background: #f5f6fb;
     object-fit: contain;
+    padding: var(--space-2);
   }
 
   h2 {
@@ -77,8 +83,9 @@
   display: grid;
   gap: var(--space-6);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
+  border-radius: var(--radius-large);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   padding: clamp(1.25rem, 4vw, 2rem);
 
   &__heading {

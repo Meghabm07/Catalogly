@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import type { Product } from '../../../services/api/productApi'
 import { ApiError } from '../../../services/api/apiClient'
 import { productApi } from '../../../services/api/productApi'
+import { ProductDetailsSkeleton } from '../../../components/common/Skeletons/Skeletons'
+import { ProductImage } from '../../../components/products/ProductImage/ProductImage'
 import './ProductDetailsPage.scss'
 
 type ProductDetailsState =
@@ -79,7 +81,7 @@ export function ProductDetailsPage() {
       : { status: 'loading' as const }
 
   if (state.status === 'loading') {
-    return <p role="status">Loading product details...</p>
+    return <ProductDetailsSkeleton label="Loading product details..." />
   }
 
   if (state.status === 'error') {
@@ -96,6 +98,8 @@ export function ProductDetailsPage() {
   }
 
   const { product } = state
+  const categoryName =
+    product.category.charAt(0).toUpperCase() + product.category.slice(1)
 
   return (
     <div className="product-details-page">
@@ -103,7 +107,7 @@ export function ProductDetailsPage() {
         <Link to="/">Catalogue</Link>
         <span aria-hidden="true">/</span>
         <Link to={`/categories/${encodeURIComponent(product.category)}`}>
-          {product.category}
+          {categoryName}
         </Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{product.title}</span>
@@ -111,10 +115,15 @@ export function ProductDetailsPage() {
 
       <article className="product-details">
         <div className="product-details__image-panel">
-          <img alt={product.title} src={product.image} />
+          <ProductImage
+            alt={product.title}
+            className="product-details__image"
+            loading="eager"
+            src={product.image}
+          />
         </div>
         <div className="product-details__content">
-          <p className="product-details__eyebrow">{product.category}</p>
+          <p className="product-details__eyebrow">{categoryName}</p>
           <h1>{product.title}</h1>
           <div
             aria-label={`Rated ${product.rating.rate} out of 5 from ${product.rating.count} reviews`}

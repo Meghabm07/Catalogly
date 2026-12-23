@@ -18,6 +18,8 @@ $mobile-breakpoint: 40rem;
   --color-primary-hover: #000f63;
   --color-primary-subtle: #eef0fa;
   --color-accent: #e31b34;
+  --shadow-card: 0 0.75rem 2rem rgb(15 31 70 / 7%);
+  --shadow-card-hover: 0 1rem 2.25rem rgb(15 31 70 / 14%);
 
   --font-body:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
@@ -34,4 +36,5 @@ $mobile-breakpoint: 40rem;
   --content-width: 72rem;
   --radius-small: 0.375rem;
   --radius-medium: 0.75rem;
+  --radius-large: 1rem;
 }

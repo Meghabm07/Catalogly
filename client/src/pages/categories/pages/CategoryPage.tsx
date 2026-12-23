@@ -2,20 +2,19 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { Product } from '../../../services/api/productApi'
 import { productApi } from '../../../services/api/productApi'
+import { Pagination } from '../../../components/common/Pagination/Pagination'
+import { ProductGridSkeleton } from '../../../components/common/Skeletons/Skeletons'
 import { ProductTile } from '../../../components/products/ProductTile/ProductTile'
 import './CategoryPage.scss'
+
+const productsPerPage = 8
 
 type CategoryPageState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
   | { status: 'invalid'; category: string }
   | { status: 'empty'; category: string }
-  | {
-      status: 'success'
-      category: string
-      featuredProducts: Product[]
-      remainingProducts: Product[]
-    }
+  | { status: 'success'; category: string; products: Product[] }
 
 export function CategoryPage() {
   const { category } = useParams()
@@ -23,6 +22,11 @@ export function CategoryPage() {
     category: string | undefined
     state: CategoryPageState
   }>({ category: undefined, state: { status: 'loading' } })
+  const [pagination, setPagination] = useState<{
+    category: string | undefined
+    page: number
+  }>({ category: undefined, page: 1 })
+  const page = pagination.category === category ? pagination.page : 1
 
   useEffect(() => {
     let isActive = true
@@ -59,8 +63,7 @@ export function CategoryPage() {
         updateState({
           status: 'success',
           category: matchedCategory,
-          featuredProducts: products.slice(0, 5),
-          remainingProducts: products.slice(5),
+          products,
         })
       } catch (error: unknown) {
         updateState({
@@ -84,7 +87,7 @@ export function CategoryPage() {
       : { status: 'loading' as const }
 
   if (state.status === 'loading') {
-    return <p role="status">Loading category...</p>
+    return <ProductGridSkeleton count={5} label="Loading category..." />
   }
 
   if (state.status === 'error') {
@@ -108,6 +111,21 @@ export function CategoryPage() {
     )
   }
 
+  const pageCount =
+    state.status === 'success'
+      ? Math.ceil(state.products.length / productsPerPage)
+      : 1
+  const productsForPage =
+    state.status === 'success'
+      ? state.products.slice(
+          (page - 1) * productsPerPage,
+          page * productsPerPage,
+        )
+      : []
+  const featuredProducts = page === 1 ? productsForPage.slice(0, 5) : []
+  const remainingProducts =
+    page === 1 ? productsForPage.slice(5) : productsForPage
+
   return (
     <div className="category-page">
       <header className="category-hero">
@@ -115,7 +133,9 @@ export function CategoryPage() {
           <span aria-hidden="true">&lt;</span> All categories
         </Link>
         <p className="category-hero__eyebrow">Curated collection</p>
-        <h1>{state.category}</h1>
+        <h1>
+          {state.category.charAt(0).toUpperCase() + state.category.slice(1)}
+        </h1>
         <p>Discover our top-rated picks and more from this collection.</p>
       </header>
 
@@ -125,7 +145,7 @@ export function CategoryPage() {
         </p>
       ) : (
         <div className="category-product-groups">
-          {state.featuredProducts.length > 0 && (
+          {featuredProducts.length > 0 && (
             <section
               aria-labelledby="top-rated-heading"
               className="category-product-group"
@@ -138,11 +158,11 @@ export function CategoryPage() {
                   <h2 id="top-rated-heading">Top rated</h2>
                 </div>
                 <span className="category-product-group__badge">
-                  Top {state.featuredProducts.length}
+                  Top {featuredProducts.length}
                 </span>
               </div>
               <ul className="category-product-grid">
-                {state.featuredProducts.map((product) => (
+                {featuredProducts.map((product) => (
                   <li key={product.id}>
                     <ProductTile product={product} />
                   </li>
@@ -151,7 +171,7 @@ export function CategoryPage() {
             </section>
           )}
 
-          {state.remainingProducts.length > 0 && (
+          {remainingProducts.length > 0 && (
             <section
               aria-labelledby="more-products-heading"
               className="category-product-group"
@@ -165,7 +185,7 @@ export function CategoryPage() {
                 </div>
               </div>
               <ul className="category-product-grid">
-                {state.remainingProducts.map((product) => (
+                {remainingProducts.map((product) => (
                   <li key={product.id}>
                     <ProductTile product={product} />
                   </li>
@@ -173,6 +193,13 @@ export function CategoryPage() {
               </ul>
             </section>
           )}
+          <Pagination
+            onPageChange={(nextPage) =>
+              setPagination({ category, page: nextPage })
+            }
+            page={page}
+            pageCount={pageCount}
+          />
         </div>
       )}
     </div>

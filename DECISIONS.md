@@ -44,7 +44,9 @@ Product data and email delivery are implemented behind provider interfaces. This
 
 - Centralized error handling provides consistent API responses.
 - External product API requests time out after 10 seconds.
-- Loading, empty and error states are handled on the client.
+- Loading, empty and error states are handled on the client; skeletons reduce
+  layout shifts while product, category and search data loads.
+- Product images that fail to load use a local placeholder.
 - Helmet, CORS and per-IP enquiry rate limiting provide basic API protection.
 - Environment variables are validated at startup.
 - Secrets are kept in server environment variables and excluded from Git.
@@ -74,7 +76,7 @@ Product data and email delivery are implemented behind provider interfaces. This
 1. Replace Fake Store API with a production catalogue service.
 2. Integrate a production email provider such as Amazon SES.
 3. Add database persistence for enquiries if required.
-4. Introduce caching and pagination as the catalogue grows.
+4. Move pagination to the API and add caching as the catalogue grows.
 5. Add production monitoring and automated end-to-end tests.
 6. Use a shared rate-limit store when deploying multiple server instances.
 
@@ -88,6 +90,15 @@ Product data and email delivery are implemented behind provider interfaces. This
   category products, search, and product details. The server validates and
   normalizes upstream data; the client includes home, category, search, and
   product-detail pages.
+- **Additional UI improvements:** Responsive header and footer, a global
+  search field that opens query-specific results, skeleton loading, and a
+  local fallback image for unavailable product images. Product cards display
+  rating, review count, price, and a **View Details** action instead of cart
+  behavior.
+- **Browsing UX:** Category and search results use client-side pagination
+  (eight products per page) because the API returns complete result lists.
+  Product detail pages show only API-provided fields; inventory, specifications
+  and cart data are not invented.
 - **Enquiries:** The API validates the request and confirms the product
   exists before sending email. Unknown IDs return `404`; messages include the
   product title. Phone numbers are limited to 15 digits.
@@ -95,5 +106,5 @@ Product data and email delivery are implemented behind provider interfaces. This
   Search ignores out-of-order responses. Enquiries are limited to five
   requests per client IP per 15 minutes; excess requests return `429`.
 - **API documentation and verification:** OpenAPI YAML and Swagger UI
-  document the APIs. The client and server each have 36 passing tests; lint,
-  type checks, and production builds pass.
+  document the APIs. The client has 40 passing tests and the server has 36;
+  lint, formatting, type checks, and production builds pass.
