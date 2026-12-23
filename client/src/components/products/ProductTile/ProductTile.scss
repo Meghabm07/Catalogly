@@ -3,11 +3,12 @@
   height: 100%;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
+  border: 1px solid transparent;
+  border-radius: var(--radius-large);
   background: var(--color-surface);
   color: inherit;
   text-decoration: none;
+  box-shadow: var(--shadow-card);
   transition:
     border-color 160ms ease,
     box-shadow 160ms ease,
@@ -16,7 +17,7 @@
   &:hover {
     transform: translateY(-2px);
     border-color: var(--color-primary);
-    box-shadow: 0 0.75rem 1.75rem rgb(31 41 55 / 10%);
+    box-shadow: var(--shadow-card-hover);
   }
 
   &:focus-visible {
@@ -26,30 +27,49 @@
 
   &__image-wrap {
     display: grid;
-    min-height: 13rem;
+    height: 14rem;
+    flex: 0 0 14rem;
     place-items: center;
-    background: var(--color-surface);
-    padding: var(--space-6);
+    background: linear-gradient(145deg, #f8f9fc, #eef1f8);
+    padding: var(--space-4);
   }
 
   &__image {
     width: 100%;
-    height: 11rem;
+    height: 12rem;
     object-fit: contain;
   }
 
   &__details {
     display: grid;
     flex: 1;
-    gap: var(--space-3);
-    border-top: 1px solid var(--color-border);
+    grid-template-rows: 2.8rem auto auto 2.5rem;
+    gap: var(--space-2);
     padding: var(--space-4);
   }
 
   &__title {
+    display: -webkit-box;
+    overflow: hidden;
     color: var(--color-text);
     font-weight: 600;
     line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  &__rating {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: #a96800;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  &__review-count {
+    color: var(--color-muted);
+    font-weight: 400;
   }
 
   &__price {
@@ -57,5 +77,23 @@
     color: var(--color-primary);
     font-size: 1.125rem;
     font-weight: 700;
+  }
+
+  &__action {
+    display: flex;
+    height: 2.5rem;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-small);
+    background: var(--color-primary);
+    color: var(--color-surface);
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: background-color 160ms ease;
+  }
+
+  &:hover &__action {
+    background: var(--color-accent);
   }
 }

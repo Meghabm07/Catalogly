@@ -1,60 +1,125 @@
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import type { Product } from '../../../services/api/productApi'
 import { productApi } from '../../../services/api/productApi'
+import { Pagination } from '../../../components/common/Pagination/Pagination'
+import { ProductGridSkeleton } from '../../../components/common/Skeletons/Skeletons'
 import { ProductTile } from '../../../components/products/ProductTile/ProductTile'
 import './SearchPage.scss'
+
+const productsPerPage = 8
 
 type SearchState =
   | { status: 'idle' }
   | { status: 'validation-error' }
   | { status: 'loading' }
-  | { status: 'error'; message: string }
+  | { status: 'error'; query: string; message: string }
   | { status: 'empty'; query: string }
   | { status: 'success'; query: string; products: Product[] }
 
 export function SearchPage() {
-  const [query, setQuery] = useState('')
+  const [searchParams] = useSearchParams()
+  const queryFromUrl = searchParams.get('q')?.trim() ?? ''
+  const [queryState, setQueryState] = useState({
+    urlQuery: queryFromUrl,
+    value: queryFromUrl,
+  })
+  const query =
+    queryState.urlQuery === queryFromUrl ? queryState.value : queryFromUrl
   const [searchState, setSearchState] = useState<SearchState>({
     status: 'idle',
   })
+  const [page, setPage] = useState(1)
   const latestSearchRequest = useRef(0)
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const requestId = ++latestSearchRequest.current
-    const searchTerm = query.trim()
+  const fetchSearchResults = useCallback(
+    async (searchTerm: string, requestId: number) => {
+      try {
+        const products = await productApi.searchProducts(searchTerm)
+        if (requestId !== latestSearchRequest.current) {
+          return
+        }
 
-    if (!searchTerm) {
-      setSearchState({ status: 'validation-error' })
+        setPage(1)
+        setSearchState(
+          products.length
+            ? { status: 'success', query: searchTerm, products }
+            : { status: 'empty', query: searchTerm },
+        )
+      } catch (error: unknown) {
+        if (requestId !== latestSearchRequest.current) {
+          return
+        }
+
+        setSearchState({
+          status: 'error',
+          query: searchTerm,
+          message:
+            error instanceof Error
+              ? error.message
+              : 'The search request failed.',
+        })
+      }
+    },
+    [],
+  )
+
+  const performSearch = useCallback(
+    (searchTerm: string) => {
+      const requestId = ++latestSearchRequest.current
+
+      if (!searchTerm) {
+        setSearchState({ status: 'validation-error' })
+        return
+      }
+
+      setPage(1)
+      setSearchState({ status: 'loading' })
+      void fetchSearchResults(searchTerm, requestId)
+    },
+    [fetchSearchResults],
+  )
+
+  useEffect(() => {
+    if (!queryFromUrl) {
       return
     }
 
-    setSearchState({ status: 'loading' })
-
-    try {
-      const products = await productApi.searchProducts(searchTerm)
-      if (requestId !== latestSearchRequest.current) {
-        return
+    const requestId = ++latestSearchRequest.current
+    void fetchSearchResults(queryFromUrl, requestId)
+    return () => {
+      if (latestSearchRequest.current === requestId) {
+        latestSearchRequest.current += 1
       }
-
-      setSearchState(
-        products.length
-          ? { status: 'success', query: searchTerm, products }
-          : { status: 'empty', query: searchTerm },
-      )
-    } catch (error: unknown) {
-      if (requestId !== latestSearchRequest.current) {
-        return
-      }
-
-      setSearchState({
-        status: 'error',
-        message:
-          error instanceof Error ? error.message : 'The search request failed.',
-      })
     }
+  }, [fetchSearchResults, queryFromUrl])
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    performSearch(query.trim())
   }
+
+  const hasMatchingUrlResult =
+    (searchState.status === 'success' ||
+      searchState.status === 'empty' ||
+      searchState.status === 'error') &&
+    searchState.query === queryFromUrl
+  const displaySearchState =
+    queryFromUrl && query === queryFromUrl && !hasMatchingUrlResult
+      ? { status: 'loading' as const }
+      : searchState
+  const pageCount =
+    displaySearchState.status === 'success'
+      ? Math.ceil(displaySearchState.products.length / productsPerPage)
+      : 1
+  const visibleProducts =
+    displaySearchState.status === 'success'
+      ? displaySearchState.products.slice(
+          (page - 1) * productsPerPage,
+          page * productsPerPage,
+        )
+      : []
 
   return (
     <div className="search-page">
@@ -73,8 +138,12 @@ export function SearchPage() {
               id="product-search"
               onChange={(event) => {
                 latestSearchRequest.current += 1
-                setQuery(event.currentTarget.value)
+                setQueryState({
+                  urlQuery: queryFromUrl,
+                  value: event.currentTarget.value,
+                })
                 setSearchState({ status: 'idle' })
+                setPage(1)
               }}
               placeholder='Try "jacket" or "electronics"'
               type="search"
@@ -82,39 +151,40 @@ export function SearchPage() {
             />
             <button
               className="button button--primary"
-              disabled={searchState.status === 'loading'}
+              disabled={displaySearchState.status === 'loading'}
               type="submit"
             >
-              {searchState.status === 'loading' ? 'Searching...' : 'Search'}
+              {displaySearchState.status === 'loading'
+                ? 'Searching...'
+                : 'Search'}
             </button>
           </div>
         </form>
       </header>
 
-      {searchState.status === 'idle' && (
+      {displaySearchState.status === 'idle' && (
         <p className="search-message">Type a term and search the catalogue.</p>
       )}
-      {searchState.status === 'validation-error' && (
+      {displaySearchState.status === 'validation-error' && (
         <p className="search-message search-message--error" role="alert">
           Enter a search term to find products.
         </p>
       )}
-      {searchState.status === 'loading' && (
-        <p className="search-message" role="status">
-          Searching the catalogue...
-        </p>
+      {displaySearchState.status === 'loading' && (
+        <ProductGridSkeleton count={5} label="Searching the catalogue..." />
       )}
-      {searchState.status === 'error' && (
+      {displaySearchState.status === 'error' && (
         <p className="search-message search-message--error" role="alert">
-          {searchState.message}
+          {displaySearchState.message}
         </p>
       )}
-      {searchState.status === 'empty' && (
+      {displaySearchState.status === 'empty' && (
         <p className="search-message" role="status">
-          No products found for "{searchState.query}". Try another search.
+          No products found for "{displaySearchState.query}". Try another
+          search.
         </p>
       )}
-      {searchState.status === 'success' && (
+      {displaySearchState.status === 'success' && (
         <section
           aria-labelledby="search-results-heading"
           className="search-results"
@@ -123,21 +193,28 @@ export function SearchPage() {
             <div>
               <p className="search-results__eyebrow">Search results</p>
               <h2 id="search-results-heading">
-                Results for "{searchState.query}"
+                Results for "{displaySearchState.query}"
               </h2>
             </div>
             <p className="search-results__count">
-              {searchState.products.length}{' '}
-              {searchState.products.length === 1 ? 'product' : 'products'}
+              {displaySearchState.products.length}{' '}
+              {displaySearchState.products.length === 1
+                ? 'product'
+                : 'products'}
             </p>
           </div>
           <ul className="search-results__grid">
-            {searchState.products.map((product) => (
+            {visibleProducts.map((product) => (
               <li key={product.id}>
                 <ProductTile product={product} />
               </li>
             ))}
           </ul>
+          <Pagination
+            onPageChange={setPage}
+            page={page}
+            pageCount={pageCount}
+          />
         </section>
       )}
     </div>

@@ -8,6 +8,10 @@ type CategoriesState =
   | { status: 'success'; items: string[] }
   | { status: 'error'; message: string }
 
+function formatCategoryName(category: string) {
+  return category.charAt(0).toUpperCase() + category.slice(1)
+}
+
 export function CategoriesPage() {
   const [categories, setCategories] = useState<CategoriesState>({
     status: 'loading',
@@ -58,7 +62,18 @@ export function CategoriesPage() {
           </div>
         </div>
         {categories.status === 'loading' && (
-          <p role="status">Loading categories...</p>
+          <div
+            aria-label="Loading categories..."
+            className="category-grid-skeleton"
+            role="status"
+          >
+            <span className="visually-hidden">Loading categories...</span>
+            <div aria-hidden="true" className="category-grid-skeleton__grid">
+              {Array.from({ length: 4 }, (_, index) => (
+                <span className="category-grid-skeleton__card" key={index} />
+              ))}
+            </div>
+          </div>
         )}
         {categories.status === 'empty' && (
           <p role="status">No categories are available right now.</p>
@@ -81,13 +96,15 @@ export function CategoriesPage() {
                     {category.charAt(0).toUpperCase()}
                   </span>
                   <span className="category-card__content">
-                    <span className="category-card__name">{category}</span>
+                    <span className="category-card__name">
+                      {formatCategoryName(category)}
+                    </span>
                     <span className="category-card__action">
                       Explore collection
                     </span>
                   </span>
                   <span aria-hidden="true" className="category-card__arrow">
-                    &gt;
+                    →
                   </span>
                 </Link>
               </li>

@@ -90,6 +90,18 @@ five requests per client IP per 15 minutes. The limit uses an in-memory store
 per server process; use a shared store before running multiple server
 instances.
 
+## Additional client experience
+
+- The responsive header and footer are shared across pages; the header search
+  opens results for the entered query.
+- Product, category, and search loading states use skeletons, and unavailable
+  product images use a bundled placeholder.
+- Search and category product lists paginate on the client at eight products
+  per page because the current API returns complete result lists.
+- Product cards show rating, review count, price, and **View Details**. Product
+  details only display fields returned by the API; cart, inventory, and
+  specification data are outside the current API scope.
+
 ## Checks
 
 Run the client and server test suites, lint, type-check, and production builds

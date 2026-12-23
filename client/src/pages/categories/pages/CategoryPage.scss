@@ -1,28 +1,49 @@
 .category-page {
   display: grid;
-  gap: var(--space-12);
+  gap: var(--space-8);
 }
 
 .category-hero {
-  border-radius: var(--radius-medium);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #e8ebf3;
+  border-radius: var(--radius-large);
   background:
-    radial-gradient(ellipse at 92% 10%, rgb(227 27 52 / 16%), transparent 32%),
-    linear-gradient(120deg, var(--color-primary-subtle), var(--color-surface));
+    radial-gradient(ellipse at 88% 16%, rgb(227 27 52 / 10%), transparent 28%),
+    linear-gradient(120deg, #f1f3fc, #fff 76%);
+  box-shadow: var(--shadow-card);
   padding: clamp(1.5rem, 5vw, 3.5rem);
 
+  &::after {
+    position: absolute;
+    right: 7%;
+    bottom: -7rem;
+    width: 18rem;
+    height: 18rem;
+    border: 1px solid rgb(0 20 137 / 10%);
+    border-radius: 50%;
+    content: '';
+    pointer-events: none;
+  }
+
   h1 {
+    position: relative;
+    z-index: 1;
     margin-bottom: var(--space-3);
     color: var(--color-primary);
-    text-transform: capitalize;
   }
 
   > p:last-child {
+    position: relative;
+    z-index: 1;
     max-width: 42rem;
     font-size: 1.05rem;
   }
 
   &__back {
     display: inline-flex;
+    position: relative;
+    z-index: 1;
     align-items: center;
     gap: var(--space-2);
     margin-bottom: var(--space-8);
@@ -54,7 +75,7 @@
 
 .category-product-groups {
   display: grid;
-  gap: var(--space-12);
+  gap: var(--space-8);
 }
 
 .category-product-group {
@@ -67,7 +88,7 @@
 
     h2 {
       margin: 0;
-      color: var(--color-text);
+      color: var(--color-primary);
       font-size: clamp(1.5rem, 3vw, 2rem);
     }
   }
@@ -94,8 +115,8 @@
 
 .category-product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;

@@ -383,6 +383,35 @@ request targeting `main` and every push to `main`.
   providers.
 - The workflow passes on a pull request targeting `main`.
 
+#### TASK-016: Polish Responsive Catalogue UI
+
+**Description:** Apply the requested visual refresh and usability improvements
+without extending the product or enquiry API scope.
+
+**Requirements:** Additional UX follow-up beyond the core functional
+requirements.
+**Dependencies:** TASK-007–TASK-012.
+**Files:** Client layout, product components, pages, styles, and tests.
+**Branch/PR:** `feature/catalogue-ui-refresh`; open a PR to `main`.
+
+**Completion and verification:**
+
+- Refresh the shared header and footer and make the home, category, search,
+  product-detail, and enquiry pages responsive.
+- Show a local fallback for unavailable product images and skeletons while
+  data loads.
+- Paginate category and search results on the client at eight products per
+  page.
+- Show **View Details** rather than cart actions; keep product details limited
+  to fields returned by the API.
+- Keep product-card action heights and baselines consistent despite varying
+  title lengths.
+
+**Verification record (2026-12-23):**
+
+- [x] 40 client tests, lint, formatting, type-check, and production build pass.
+- [x] Browser check at 390px confirmed no horizontal overflow.
+
 ## 6. Definition of Done
 
 - Meets its listed completion criteria and follows `design.md`.

@@ -12,16 +12,70 @@ featured-product selection, input validation and email delivery.
 The server handles SIGINT and SIGTERM by draining active HTTP requests before
 closing connections after a bounded timeout.
 
+### Architecture diagram
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser"]
+    UI["React + TypeScript pages and components"]
+    ClientAPI["Typed API client"]
+    UI --> ClientAPI
+  end
+
+  subgraph Server["Node.js + TypeScript API"]
+    App["Express application"]
+    Middleware["Helmet · CORS · compression · JSON · request logging"]
+    ProductRoutes["Product and category routes"]
+    EnquiryRoute["Enquiry route"]
+    ProductController["Product controller"]
+    EnquiryController["Enquiry controller"]
+    ProductService["Product service<br/>featured · category · search"]
+    ProductRepository["ProductRepository interface"]
+    FakeStoreAdapter["FakeStoreProductRepository"]
+    EmailSender["EmailSender interface"]
+    SmtpAdapter["SmtpEmailProvider"]
+    ErrorHandler["Not-found and error middleware"]
+
+    App --> Middleware
+    Middleware --> ProductRoutes
+    Middleware --> EnquiryRoute
+    ProductRoutes -->|"Zod path validation where required"| ProductController
+    EnquiryRoute -->|"Zod body validation · IP rate limit"| EnquiryController
+    ProductController --> ProductService
+    ProductController --> ProductRepository
+    EnquiryController --> ProductRepository
+    EnquiryController --> EmailSender
+    ProductRepository -. implements .-> FakeStoreAdapter
+    EmailSender -. implements .-> SmtpAdapter
+    ProductController -. errors .-> ErrorHandler
+    EnquiryController -. errors .-> ErrorHandler
+  end
+
+  ClientAPI -->|"HTTP / JSON"| App
+  FakeStoreAdapter -->|"Product API requests"| FakeStoreAPI["Fake Store API"]
+  UI -. "Loads image URLs from product records" .-> FakeStoreImages["Fake Store image host"]
+  SmtpAdapter -->|"SMTP"| Mailpit["Mailpit locally / configured SMTP relay"]
+```
+
+The client uses the backend for catalogue and enquiry API calls. Product
+images are loaded by the browser from the image URLs returned in product data.
+
 ## 2. Client
 
 - Home: five products selected by configured product IDs.
 - Category: show the five highest-rated products in that category first, then
-  the remaining products; do not duplicate products.
-- Search: submit a term and show matching results.
+  the remaining products; do not duplicate products. Paginate category
+  products in groups of eight.
+- Search: submit a term and show matching results, paginated in groups of
+  eight. The shared header search opens the results for its query.
 - Ignore out-of-order search responses so only the latest submitted term
   controls the visible results.
-- Product: show details and the enquiry form.
-- Show loading, empty and error states.
+- Product: show only API-provided details and the enquiry action.
+- Product cards show rating, review count, price and a View Details action;
+  cart and inventory features are outside the current API scope.
+- Use skeleton loading states and a local placeholder when a product image
+  cannot be loaded.
+- Use a responsive shared header and footer across the client pages.
 
 ## 3. Backend API
 
