@@ -216,19 +216,25 @@ tests.
 
 #### TASK-009: Build Product Search
 
-**Description:** Add a search input and submit action; display only results
-returned by the backend.
+**Description:** Add a search input and button; display only matching results
+returned by the backend after the user submits a search.
+
+**Acceptance scenario:** GIVEN a visitor is looking for a specific product and
+has entered a search term, WHEN they click the search button, THEN only
+products matching that term are shown.
 
 **Requirements:** FR-03.  
 **Dependencies:** TASK-006.  
-**Files:** `client/src/pages/search/`, search control and tests.  
+**Files:** `client/src/pages/search/` and tests.
 **Branch/PR:** `feature/product-search`; open a PR to `main`.
 
 **Completion and verification:**
 
-- Submitting a term calls the search API and displays its results.
-- Empty input is not submitted; no-results and error states are clear.
-- Tests cover submit, results and empty-results behavior.
+- Clicking the search button submits the entered term to the API.
+- Empty or whitespace-only input is not submitted.
+- Only products returned by the search API are displayed.
+- No-results and error states are clear.
+- Tests cover button submission, matching results and empty-results behavior.
 
 #### TASK-010: Build Product Details
 
