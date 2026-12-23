@@ -1,0 +1,45 @@
+# Product Catalogue - Design
+
+## 1. Architecture
+
+- **Client:** React + TypeScript web app.
+- **Backend:** Node.js + TypeScript JSON API.
+- **Product source:** backend adapter for Fake Store API.
+- **Email:** replaceable email adapter; local SMTP capture for development.
+
+The client talks only to the backend. The backend owns product filtering,
+featured-product selection, input validation and email delivery.
+
+## 2. Client
+
+- Home: five products selected by configured product IDs.
+- Category: show the five highest-rated products in that category first, then
+  the remaining products; do not duplicate products.
+- Search: submit a term and show matching results.
+- Product: show details and the enquiry form.
+- Show loading, empty and error states.
+
+## 3. Backend API
+
+- `GET /api/products?q=&category=` — list and filter products.
+- `GET /api/products/:id` — product details.
+- `GET /api/categories` — available categories.
+- `POST /api/enquiries` — validate details and send an enquiry.
+
+Enquiry body: `{ productId, name, email, phone }`. Return success only after
+the email provider accepts the message. Return clear client errors for invalid
+input and server errors when a provider fails.
+
+## 4. Boundaries and Data Flow
+
+- A `ProductRepository` fetches and normalizes Fake Store API data. Client requests never access the external API directly.
+- A `FeaturedProducts` setting supplies the five home-page product IDs.
+- Category products are ranked by rating by the backend.
+- An `EmailSender` interface sends validated enquiry details to the configured sales inbox. Use local SMTP capture in development; another provider can be added without changing the client.
+- Read API URLs, featured IDs, sales inbox and SMTP settings from environmentconfiguration.
+
+## 5. Validation
+
+- Test product filtering, category ranking and configured featured products.
+- Test enquiry validation and provider success/failure.
+- Test the main client flows and run the app locally with the documented setup.
