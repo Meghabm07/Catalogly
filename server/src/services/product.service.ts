@@ -17,11 +17,9 @@ export function getFeaturedProducts(
 }
 
 export function getCategories(products: Product[]): string[] {
- return [...new Set(products.map((product) => product.category))]
-  .map((category) =>
-    category.replace(/\b\w/g, (char) => char.toUpperCase()),
-  )
-  .sort((left, right) => left.localeCompare(right));
+  return [...new Set(products.map((product) => product.category))]
+    .map((category) => category.replace(/\b\w/g, (char) => char.toUpperCase()))
+    .sort((left, right) => left.localeCompare(right));
 }
 
 export function getCategoryProducts(

@@ -17,7 +17,7 @@ export function ProductDetailsPage() {
     id !== undefined &&
     /^\d+$/.test(id) &&
     Number.isSafeInteger(productId) &&
-    productId > 0;
+    productId > 0
   const [requestResult, setRequestResult] = useState<{
     id: string | undefined
     state: ProductDetailsState
