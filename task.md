@@ -16,7 +16,8 @@ through a replaceable email provider.
   before merging. Do not develop features directly on `main`.
 - Suggested branches: `feature/email-provider`, `feature/product-apis`,
   `feature/home-with-categories-page`, `feature/product-search`,
-  `feature/product-details`, `feature/product-enquiry`.
+  `feature/product-details`, `feature/product-enquiry`,
+  `ci/automated-checks`.
 
 ## 3. Development Phases
 
@@ -27,7 +28,7 @@ through a replaceable email provider.
 5. Catalogue features
 6. Enquiry and email
 7. Integration testing and review
-8. Documentation and submission
+8. CI, documentation and submission
 
 ## 4. Tasks
 
@@ -364,6 +365,24 @@ submission PR.
 - [x] Prettier check passed for all updated Markdown files.
 - PR creation is pending the user's commit and push of the current changes.
 
+#### TASK-015: Add Continuous Integration
+
+**Description:** Add a GitHub Actions workflow that verifies every pull
+request targeting `main` and every push to `main`.
+
+**Requirements:** Requirements §3–4.
+**Dependencies:** TASK-001–TASK-014.
+**Files:** `.github/workflows/ci.yml`, root scripts and formatting fixes.
+**Branch/PR:** `ci/automated-checks`; open a PR to `main`.
+
+**Completion and verification:**
+
+- CI installs client and server dependencies from their lockfiles.
+- CI runs lint, formatting checks, tests, type-checks, and production builds.
+- CI does not require Docker Mailpit or network access to the product/email
+  providers.
+- The workflow passes on a pull request targeting `main`.
+
 ## 6. Definition of Done
 
 - Meets its listed completion criteria and follows `design.md`.
@@ -381,3 +400,4 @@ submission PR.
 | FR-04 Product details | TASK-005, TASK-010, TASK-012           | Detail and navigation tests                           |
 | FR-05 Enquiry         | TASK-003, TASK-004, TASK-011, TASK-012 | Validation, send and failure tests                    |
 | Requirements §3–4     | TASK-001–TASK-006, TASK-013            | Setup, lint, type-check, build and integration checks |
+| CI quality checks     | TASK-015                               | GitHub Actions verifies pull requests and main pushes |

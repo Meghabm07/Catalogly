@@ -8,6 +8,7 @@
     "build": "npm --prefix client run build && npm --prefix server run build",
     "test": "npm --prefix client test && npm --prefix server test",
     "lint": "npm --prefix client run lint && npm --prefix server run lint",
+    "format:check": "npm --prefix client run format:check && npm --prefix server run format:check",
     "typecheck": "npm --prefix client run typecheck && npm --prefix server run typecheck"
   }
 }

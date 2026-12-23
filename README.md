@@ -98,9 +98,14 @@ from the repository root:
 ```sh
 npm test
 npm run lint
+npm run format:check
 npm run typecheck
 npm run build
 ```
+
+GitHub Actions runs the same checks for pull requests targeting `main` and
+pushes to `main`. The CI job installs dependencies from both lockfiles; it
+does not require Docker, Mailpit, or live upstream services.
 
 ## Architecture and project notes
 

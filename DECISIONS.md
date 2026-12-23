@@ -55,7 +55,9 @@ Product data and email delivery are implemented behind provider interfaces. This
 - Supertest is used for backend API testing.
 - External services are mocked where appropriate in automated tests.
 - Mailpit is used for local email integration testing.
-- GitHub Actions runs client and server linting, type checking, tests and production builds.
+- GitHub Actions runs client and server linting, formatting checks, tests,
+  type checks, and production builds for pull requests to `main` and pushes
+  to `main`.
 - CI validates code changes but does not perform deployment.
 
 ## 6. Assumptions and Scope
