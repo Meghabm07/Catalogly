@@ -7,6 +7,7 @@ import swaggerUi from "swagger-ui-express";
 import { parse } from "yaml";
 import { loadAppConfig } from "./config/app.config.js";
 import type { AppConfig } from "./config/app.config.js";
+import { createEnquiryRateLimit } from "./middleware/enquiry-rate-limit.middleware.js";
 import { errorMiddleware } from "./middleware/error.middleware.js";
 import { notFoundMiddleware } from "./middleware/not-found.middleware.js";
 import { requestLoggerMiddleware } from "./middleware/request-logger.middleware.js";
@@ -25,6 +26,7 @@ export function createApp(config: AppConfig = loadAppConfig()) {
   app.use(compression());
   app.use(express.json());
   app.use(requestLoggerMiddleware);
+  app.post("/api/enquiries", createEnquiryRateLimit());
 
   app.get("/api-docs.json", (_req, res) => {
     res.json(openApiSpec);

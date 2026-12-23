@@ -18,6 +18,8 @@ closing connections after a bounded timeout.
 - Category: show the five highest-rated products in that category first, then
   the remaining products; do not duplicate products.
 - Search: submit a term and show matching results.
+- Ignore out-of-order search responses so only the latest submitted term
+  controls the visible results.
 - Product: show details and the enquiry form.
 - Show loading, empty and error states.
 
@@ -29,11 +31,14 @@ closing connections after a bounded timeout.
   first.
 - `GET /api/products/search?q=...` — search title, description and category.
 - `GET /api/products/:id` — product details.
-- `POST /api/enquiries` — validate details and send an enquiry.
+- `POST /api/enquiries` — validate details, confirm the product exists, and
+  send an enquiry with the product title.
 
 Enquiry body: `{ productId, name, email, phone }`. Return success only after
 the email provider accepts the message. Return clear client errors for invalid
 input and server errors when a provider fails.
+Limit each client IP to five enquiry submissions per 15-minute window.
+Product-provider requests have a 10-second timeout.
 Product and category endpoints use separate routers. Validate product IDs and
 category path parameters with Zod before their controllers run. Register the
 search route before the product ID route. Serve its OpenAPI documentation in

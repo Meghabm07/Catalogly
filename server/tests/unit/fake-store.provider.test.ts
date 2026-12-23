@@ -28,7 +28,31 @@ describe("FakeStoreProductRepository", () => {
     expect(result).toEqual([product]);
     expect(fetcher).toHaveBeenCalledWith(
       new URL("https://fakestoreapi.com/products"),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
+  });
+
+  it("aborts an upstream request that exceeds its timeout", async () => {
+    const fetcher = vi.fn<typeof fetch>(
+      (_input, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener(
+            "abort",
+            () => reject(new Error("Aborted")),
+            { once: true },
+          );
+        }),
+    );
+    const repository = new FakeStoreProductRepository(
+      "https://fakestoreapi.com",
+      fetcher,
+      5,
+    );
+
+    await expect(repository.findById(1)).rejects.toMatchObject({
+      statusCode: 504,
+      message: "Product service request timed out",
+    });
   });
 
   it("returns undefined when the upstream detail endpoint returns 404", async () => {

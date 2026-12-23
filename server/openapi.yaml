@@ -31,6 +31,8 @@ paths:
                   $ref: "#/components/schemas/Product"
         "502":
           $ref: "#/components/responses/UpstreamError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /products/search:
     get:
       tags: [Products]
@@ -57,6 +59,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "502":
           $ref: "#/components/responses/UpstreamError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /products/{id}:
     get:
       tags: [Products]
@@ -82,6 +86,8 @@ paths:
           $ref: "#/components/responses/NotFound"
         "502":
           $ref: "#/components/responses/UpstreamError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /categories:
     get:
       tags: [Categories]
@@ -98,6 +104,8 @@ paths:
                   type: string
         "502":
           $ref: "#/components/responses/UpstreamError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /categories/{category}/products:
     get:
       tags: [Categories]
@@ -125,10 +133,13 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "502":
           $ref: "#/components/responses/UpstreamError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /enquiries:
     post:
       tags: [Enquiries]
       summary: Submit a product enquiry
+      description: The product must exist; its title is included in the enquiry email.
       operationId: submitProductEnquiry
       requestBody:
         required: true
@@ -145,6 +156,14 @@ paths:
                 $ref: "#/components/schemas/EnquiryResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "502":
+          $ref: "#/components/responses/UpstreamError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
         "500":
           $ref: "#/components/responses/InternalServerError"
 components:
@@ -199,6 +218,7 @@ components:
         productId:
           type: integer
           minimum: 1
+          description: ID of an existing product
           example: 8
         name:
           type: string
@@ -259,6 +279,18 @@ components:
             $ref: "#/components/schemas/ApiError"
     InternalServerError:
       description: Enquiry delivery failed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    RateLimited:
+      description: Enquiry rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    GatewayTimeout:
+      description: Product service did not respond before the request timeout
       content:
         application/json:
           schema:

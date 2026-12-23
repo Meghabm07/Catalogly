@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Product } from '../../../services/api/productApi'
 import { productApi } from '../../../services/api/productApi'
@@ -18,9 +18,11 @@ export function SearchPage() {
   const [searchState, setSearchState] = useState<SearchState>({
     status: 'idle',
   })
+  const latestSearchRequest = useRef(0)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const requestId = ++latestSearchRequest.current
     const searchTerm = query.trim()
 
     if (!searchTerm) {
@@ -32,12 +34,20 @@ export function SearchPage() {
 
     try {
       const products = await productApi.searchProducts(searchTerm)
+      if (requestId !== latestSearchRequest.current) {
+        return
+      }
+
       setSearchState(
         products.length
           ? { status: 'success', query: searchTerm, products }
           : { status: 'empty', query: searchTerm },
       )
     } catch (error: unknown) {
+      if (requestId !== latestSearchRequest.current) {
+        return
+      }
+
       setSearchState({
         status: 'error',
         message:
@@ -62,6 +72,7 @@ export function SearchPage() {
               autoComplete="off"
               id="product-search"
               onChange={(event) => {
+                latestSearchRequest.current += 1
                 setQuery(event.currentTarget.value)
                 setSearchState({ status: 'idle' })
               }}

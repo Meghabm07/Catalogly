@@ -1,22 +1,37 @@
 # Catalogly
 
+Catalogly is a product-catalogue MVP. Customers can browse featured and
+category products, search the catalogue, view product details, and send an
+enquiry to the sales inbox.
+
+## Requirements
+
+- Node.js and npm
+- Docker Compose
+
+## Stack choices
+
+The client uses React with TypeScript for component-based UI development and
+type-checked API data. The backend uses Node.js with TypeScript for its
+asynchronous HTTP and provider integrations, while keeping the same language
+across the client and server. This stack was selected from the options allowed
+by the challenge.
+
 ## Run locally
 
-Requirements: Node.js with npm, and Docker Compose.
-
-From the repository root, run one setup command:
+From the repository root, run:
 
 ```sh
 npm run setup
 ```
 
-This installs both apps from their lockfiles and starts Mailpit. The server's
-local defaults match Mailpit, so no environment-file copy is required to start.
-Examples in `client/.env.example` and `server/.env.example` are available for
-customization.
+This installs the client and server dependencies from their lockfiles and
+starts Mailpit. The default server configuration connects to the local Mailpit
+instance, so no environment files are needed for a standard local run.
+The clean-checkout setup is designed to take under 10 minutes; dependency
+downloads and the initial Mailpit image pull depend on your network.
 
-Then start the server and client in separate terminals from the repository
-root:
+Start the backend and client in separate terminals, from the repository root:
 
 ```sh
 npm run server
@@ -26,11 +41,69 @@ npm run server
 npm run client
 ```
 
-The app is at <http://localhost:5173>, the API health check at
-<http://localhost:3001/health>, and the Mailpit inbox at
-<http://localhost:8025>. Interactive API documentation is available at
-<http://localhost:3001/api-docs>. The host-run server connects to SMTP at
-`localhost:1025`. Press Ctrl+C in either app terminal to shut it down
-normally; Ctrl+C in the server terminal triggers graceful shutdown of active
-requests. To stop Mailpit, run `docker compose down`. If the server is later
-run inside Compose, set `SMTP_HOST=mailpit`.
+Open the client at <http://localhost:5173>. Useful local endpoints:
+
+| Service              | URL                                   |
+| -------------------- | ------------------------------------- |
+| Client               | <http://localhost:5173>               |
+| API health           | <http://localhost:3001/health>        |
+| Swagger UI           | <http://localhost:3001/api-docs>      |
+| Raw OpenAPI document | <http://localhost:3001/api-docs.json> |
+| Mailpit inbox        | <http://localhost:8025>               |
+
+Enquiries are captured in Mailpit and are not sent to a real sales inbox.
+Press Ctrl+C in the server terminal for graceful shutdown. Stop Mailpit when
+you are done with:
+
+```sh
+docker compose down
+```
+
+## Configuration
+
+The checked-in `.env.example` files document the supported settings:
+
+- `server/.env.example`: API port, client origin, product API URL, featured
+  product IDs, SMTP connection and sales inbox.
+- `client/.env.example`: backend API base URL.
+
+To customize settings, copy the examples to `server/.env` and
+`client/.env`, then edit the local files. `.env` files are ignored by Git.
+When the server runs on the host, use `SMTP_HOST=localhost`; use
+`SMTP_HOST=mailpit` only when the server itself runs inside Docker Compose.
+
+## API overview
+
+- `GET /api/products/featured`
+- `GET /api/categories`
+- `GET /api/categories/:category/products`
+- `GET /api/products/search?q=...`
+- `GET /api/products/:id`
+- `POST /api/enquiries`
+
+The client sends requests only to the backend. The backend currently reads
+catalogue data through its Fake Store API adapter; that provider boundary can
+be replaced without making the client depend on the upstream service.
+Product-provider requests are aborted after 10 seconds and return `504` on
+timeout. Enquiry submissions require an existing product and are limited to
+five requests per client IP per 15 minutes. The limit uses an in-memory store
+per server process; use a shared store before running multiple server
+instances.
+
+## Checks
+
+Run the client and server test suites, lint, type-check, and production builds
+from the repository root:
+
+```sh
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+## Architecture and project notes
+
+See [design.md](./design.md) for the architecture and API design,
+[DECISIONS.md](./DECISIONS.md) for MVP trade-offs and follow-up work, and
+[AI_USAGE.md](./AI_USAGE.md) for the AI assistance record.

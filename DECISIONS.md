@@ -1,0 +1,97 @@
+# Design Decisions
+
+## 1. Architecture
+
+### Backend API as the single entry point
+
+The React client communicates only with the Catalogly backend for product and enquiry operations. The backend handles product retrieval, filtering, search, validation and email delivery.
+
+### Layer-based backend structure
+
+Routes, controllers, services, validations, providers and middleware are maintained in separate folders to keep responsibilities clear and the code easy to maintain.
+
+### Replaceable providers
+
+Product data and email delivery are implemented behind provider interfaces. This allows replacing Fake Store API or SMTP without changing the business logic.
+
+## 2. Product Catalogue
+
+- Fake Store API is used as the initial product data source.
+- Product-provider requests use a 10-second timeout so stalled upstream calls
+  fail with a gateway timeout instead of hanging indefinitely.
+- Five featured product IDs are configurable through environment variables.
+- Products are mapped to a consistent internal product model.
+- Products are sorted by rating in descending order.
+- Rating count is used as a secondary sorting criterion.
+- Search supports case-insensitive partial matching across title, description and category.
+- Category filtering and product ranking are handled by the backend.
+
+## 3. Enquiry Flow
+
+- The form captures name, email, phone number and product ID.
+- Zod validates request data on the backend, with client-side validation for better user experience.
+- Phone numbers may contain formatting characters but cannot exceed 15 digits.
+- The API confirms the product ID through the product repository before
+  sending; the email includes the product title.
+- Enquiry submissions are limited to five requests per client IP per
+  15-minute window using an in-memory, per-process store.
+- Enquiries are sent to the configured sales email using SMTP.
+- Mailpit is used for local email testing.
+- Success is returned only after the email provider accepts the message.
+- Enquiries are not stored in a database.
+
+## 4. Error Handling and Security
+
+- Centralized error handling provides consistent API responses.
+- External product API requests time out after 10 seconds.
+- Loading, empty and error states are handled on the client.
+- Helmet, CORS and per-IP enquiry rate limiting provide basic API protection.
+- Environment variables are validated at startup.
+- Secrets are kept in server environment variables and excluded from Git.
+
+## 5. Testing and CI
+
+- Vitest is used for unit and integration tests.
+- Supertest is used for backend API testing.
+- External services are mocked where appropriate in automated tests.
+- Mailpit is used for local email integration testing.
+- GitHub Actions runs client and server linting, type checking, tests and production builds.
+- CI validates code changes but does not perform deployment.
+
+## 6. Assumptions and Scope
+
+- Fake Store API is sufficient for the initial catalogue.
+- No database is required for the MVP.
+- Authentication and authorization are not required.
+- Shopping cart, checkout, payments, inventory and order management are out of scope.
+- Local email testing is sufficient; real outbound email is not enabled by default.
+- Deployment and production hosting are not part of this assessment.
+
+## 7. Future Improvements
+
+1. Replace Fake Store API with a production catalogue service.
+2. Integrate a production email provider such as Amazon SES.
+3. Add database persistence for enquiries if required.
+4. Introduce caching and pagination as the catalogue grows.
+5. Add production monitoring and automated end-to-end tests.
+6. Use a shared rate-limit store when deploying multiple server instances.
+
+## 8. Implemented Work
+
+- **Application setup:** React/TypeScript client with routing and a Node.js/
+  TypeScript API with validated environment configuration, request logging,
+  centralized errors, a health endpoint, and graceful shutdown. Mailpit runs
+  locally through Docker Compose.
+- **Catalogue:** Backend endpoints provide featured products, categories,
+  category products, search, and product details. The server validates and
+  normalizes upstream data; the client includes home, category, search, and
+  product-detail pages.
+- **Enquiries:** The API validates the request and confirms the product
+  exists before sending email. Unknown IDs return `404`; messages include the
+  product title. Phone numbers are limited to 15 digits.
+- **Reliability:** Upstream product requests time out after 10 seconds.
+  Search ignores out-of-order responses. Enquiries are limited to five
+  requests per client IP per 15 minutes; excess requests return `429`.
+- **API documentation and verification:** OpenAPI YAML and Swagger UI
+  document the APIs. The client and server each have 36 passing tests; lint,
+  type checks, and production builds pass.

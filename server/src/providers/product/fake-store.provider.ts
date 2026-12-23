@@ -22,6 +22,7 @@ export class FakeStoreProductRepository implements ProductRepository {
   constructor(
     private readonly baseUrl: string,
     private readonly fetcher: typeof fetch = fetch,
+    private readonly timeoutMs = 10_000,
   ) {}
 
   async findAll() {
@@ -50,30 +51,44 @@ export class FakeStoreProductRepository implements ProductRepository {
   }
 
   private async request(path: string, allowNotFound = false): Promise<unknown> {
-    let response: Response;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
+
     try {
       const baseUrl = this.baseUrl.replace(/\/+$/, "");
-      response = await this.fetcher(
-        new URL(path.replace(/^\/+/, ""), `${baseUrl}/`),
-      );
-    } catch {
-      throw new HttpError(502, "Product service is unavailable");
-    }
+      let response: Response;
+      try {
+        response = await this.fetcher(
+          new URL(path.replace(/^\/+/, ""), `${baseUrl}/`),
+          { signal: controller.signal },
+        );
+      } catch {
+        if (controller.signal.aborted) {
+          throw new HttpError(504, "Product service request timed out");
+        }
+        throw new HttpError(502, "Product service is unavailable");
+      }
 
-    if (allowNotFound && response.status === 404) {
-      return undefined;
-    }
-    if (!response.ok) {
-      throw new HttpError(
-        502,
-        `Product service returned HTTP ${response.status}`,
-      );
-    }
+      if (allowNotFound && response.status === 404) {
+        return undefined;
+      }
+      if (!response.ok) {
+        throw new HttpError(
+          502,
+          `Product service returned HTTP ${response.status}`,
+        );
+      }
 
-    try {
-      return await response.json();
-    } catch {
-      throw new HttpError(502, "Product service returned invalid JSON");
+      try {
+        return await response.json();
+      } catch {
+        if (controller.signal.aborted) {
+          throw new HttpError(504, "Product service request timed out");
+        }
+        throw new HttpError(502, "Product service returned invalid JSON");
+      }
+    } finally {
+      clearTimeout(timeout);
     }
   }
 }
