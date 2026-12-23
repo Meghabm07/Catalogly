@@ -21,14 +21,14 @@ Product data and email delivery are implemented behind provider interfaces. This
   fail with a gateway timeout instead of hanging indefinitely.
 - Five featured product IDs are configurable through environment variables.
 - Products are mapped to a consistent internal product model.
-- Products are sorted by rating in descending order.
-- Rating count is used as a secondary sorting criterion.
+- Category products are sorted by rating descending, then rating count
+  descending.
 - Search supports case-insensitive partial matching across title, description and category.
 - Category filtering and product ranking are handled by the backend.
 
 ## 3. Enquiry Flow
 
-- The form captures name, email, phone number and product ID.
+- The form requires name, email, message and product ID; phone is optional.
 - Zod validates request data on the backend, with client-side validation for better user experience.
 - Phone numbers may contain formatting characters but cannot exceed 15 digits.
 - The API confirms the product ID through the product repository before
@@ -58,8 +58,9 @@ Product data and email delivery are implemented behind provider interfaces. This
 - External services are mocked where appropriate in automated tests.
 - Mailpit is used for local email integration testing.
 - GitHub Actions runs client and server linting, formatting checks, tests,
-  type checks, and production builds for pull requests to `main` and pushes
-  to `main`.
+  type checks, production builds and dependency audits with a high-severity
+  threshold for pull requests to `main` and pushes to `main`. Client and
+  server checks run as independent jobs.
 - CI validates code changes but does not perform deployment.
 
 ## 6. Assumptions and Scope
@@ -110,12 +111,15 @@ Product data and email delivery are implemented behind provider interfaces. This
 - **AWS deployment boundary:** The Compose stack is compatible with EC2 and
   defaults to Mailpit for captured enquiries. Mailpit ports bind to loopback.
   TLS is not configured, and the current SMTP adapter supports host/port only.
-- **Enquiries:** The API validates the request and confirms the product
-  exists before sending email. Unknown IDs return `404`; messages include the
-  product title. Phone numbers are limited to 15 digits.
+- **Enquiries:** The API validates name, email, message, optional phone and
+  product ID; it confirms the product exists before sending email. Unknown
+  IDs return `404`; messages include the product title and enquiry text.
+  Provided phone numbers are limited to 15 digits.
+- **Upstream errors:** Rate limits and temporary server failures return `503`;
+  invalid upstream responses return `502`.
 - **Reliability:** Upstream product requests time out after 10 seconds.
   Search ignores out-of-order responses. Enquiries are limited to five
   requests per client IP per 15 minutes; excess requests return `429`.
 - **API documentation and verification:** OpenAPI YAML and Swagger UI
-  document the APIs. The client has 40 passing tests and the server has 36;
+  document the APIs. The client has 43 passing tests and the server has 39;
   lint, formatting, type checks, and production builds pass.

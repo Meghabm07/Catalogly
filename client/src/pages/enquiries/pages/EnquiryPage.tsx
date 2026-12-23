@@ -1,22 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import type { Product } from '../../../services/api/productApi'
-import { ApiError } from '../../../services/api/apiClient'
+import { useProduct } from '../../../hooks/useProduct'
 import { EnquiryRequestSchema } from '../../../services/api/enquiryApi'
 import type { EnquiryRequest } from '../../../services/api/enquiryApi'
 import { enquiryApi } from '../../../services/api/enquiryApi'
-import { productApi } from '../../../services/api/productApi'
 import { ProductDetailsSkeleton } from '../../../components/common/Skeletons/Skeletons'
 import { ProductImage } from '../../../components/products/ProductImage/ProductImage'
 import './EnquiryPage.scss'
 
-type ProductState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'success'; product: Product }
-
-type EnquiryFieldErrors = Partial<Record<'name' | 'email' | 'phone', string>>
+type EnquiryFieldErrors = Partial<
+  Record<'name' | 'email' | 'phone' | 'message', string>
+>
 
 type SubmissionState =
   | { status: 'idle' }
@@ -25,65 +20,22 @@ type SubmissionState =
   | { status: 'success' }
   | { status: 'error'; message: string }
 
-type EnquiryFields = Omit<EnquiryRequest, 'productId'>
+type EnquiryFields = Omit<EnquiryRequest, 'productId' | 'phone'> & {
+  phone: string
+}
 
 export function EnquiryPage() {
   const { id } = useParams()
-  const productId = Number(id)
-  const isValidId =
-    id !== undefined &&
-    /^\d+$/.test(id) &&
-    Number.isSafeInteger(productId) &&
-    productId > 0
-  const [productResult, setProductResult] = useState<{
-    id: string | undefined
-    state: ProductState
-  }>({ id: undefined, state: { status: 'loading' } })
+  const { productId, isValidId, state: productState } = useProduct(id)
   const [fields, setFields] = useState<EnquiryFields>({
     name: '',
     email: '',
     phone: '',
+    message: '',
   })
   const [submission, setSubmission] = useState<SubmissionState>({
     status: 'idle',
   })
-
-  useEffect(() => {
-    if (!isValidId || id === undefined) {
-      return
-    }
-
-    let isActive = true
-
-    productApi
-      .getProduct(productId)
-      .then((product) => {
-        if (isActive) {
-          setProductResult({
-            id,
-            state: { status: 'success', product },
-          })
-        }
-      })
-      .catch((error: unknown) => {
-        if (isActive) {
-          const message =
-            error instanceof ApiError && error.status === 404
-              ? 'This product could not be found.'
-              : error instanceof Error
-                ? error.message
-                : 'The product request failed.'
-          setProductResult({
-            id,
-            state: { status: 'error', message },
-          })
-        }
-      })
-
-    return () => {
-      isActive = false
-    }
-  }, [id, isValidId, productId])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -94,7 +46,10 @@ export function EnquiryPage() {
       for (const issue of result.error.issues) {
         const field = issue.path[0]
         if (
-          (field === 'name' || field === 'email' || field === 'phone') &&
+          (field === 'name' ||
+            field === 'email' ||
+            field === 'phone' ||
+            field === 'message') &&
           !errors[field]
         ) {
           errors[field] = issue.message
@@ -131,20 +86,15 @@ export function EnquiryPage() {
     )
   }
 
-  const currentProductState =
-    productResult.id === id
-      ? productResult.state
-      : { status: 'loading' as const }
-
-  if (currentProductState.status === 'loading') {
+  if (productState.status === 'loading') {
     return <ProductDetailsSkeleton label="Loading product details..." />
   }
 
-  if (currentProductState.status === 'error') {
+  if (productState.status === 'error') {
     return (
       <section className="enquiry-state">
         <h1>Unable to start this enquiry</h1>
-        <p role="alert">{currentProductState.message}</p>
+        <p role="alert">{productState.message}</p>
         <Link
           className="button button--secondary"
           to={`/products/${productId}`}
@@ -155,7 +105,7 @@ export function EnquiryPage() {
     )
   }
 
-  const { product } = currentProductState
+  const { product } = productState
 
   if (submission.status === 'success') {
     return (
@@ -184,7 +134,10 @@ export function EnquiryPage() {
         </Link>
         <p className="enquiry-header__eyebrow">Talk to our team</p>
         <h1>Enquire about this product</h1>
-        <p>Share your contact details and our sales team will be in touch.</p>
+        <p>
+          Share your contact details and message, and our sales team will be in
+          touch.
+        </p>
       </header>
 
       <section
@@ -201,7 +154,7 @@ export function EnquiryPage() {
       <form className="enquiry-form" noValidate onSubmit={handleSubmit}>
         <div className="enquiry-form__heading">
           <h2>Your contact details</h2>
-          <p>All fields are required.</p>
+          <p>Name, email, and message are required. Phone is optional.</p>
         </div>
 
         {submission.status === 'validation-error' && (
@@ -275,7 +228,7 @@ export function EnquiryPage() {
           </div>
 
           <div className="enquiry-form__field">
-            <label htmlFor="enquiry-phone">Phone</label>
+            <label htmlFor="enquiry-phone">Phone (optional)</label>
             <input
               aria-describedby={
                 fieldErrors.phone ? 'enquiry-phone-error' : undefined
@@ -288,7 +241,6 @@ export function EnquiryPage() {
                 setFields({ ...fields, phone: event.currentTarget.value })
                 setSubmission({ status: 'idle' })
               }}
-              required
               type="tel"
               value={fields.phone}
             />
@@ -298,6 +250,33 @@ export function EnquiryPage() {
                 id="enquiry-phone-error"
               >
                 {fieldErrors.phone}
+              </span>
+            )}
+          </div>
+
+          <div className="enquiry-form__field">
+            <label htmlFor="enquiry-message">Message</label>
+            <textarea
+              aria-describedby={
+                fieldErrors.message ? 'enquiry-message-error' : undefined
+              }
+              aria-invalid={Boolean(fieldErrors.message)}
+              id="enquiry-message"
+              name="message"
+              onChange={(event) => {
+                setFields({ ...fields, message: event.currentTarget.value })
+                setSubmission({ status: 'idle' })
+              }}
+              required
+              rows={5}
+              value={fields.message}
+            />
+            {fieldErrors.message && (
+              <span
+                className="enquiry-form__field-error"
+                id="enquiry-message-error"
+              >
+                {fieldErrors.message}
               </span>
             )}
           </div>

@@ -201,7 +201,7 @@ name and price. Product tiles link to product details.
 #### TASK-008: Build Category Browsing
 
 **Description:** Display available categories and category products, with
-highest-rated products first and remaining products after them.
+products ranked by rating and rating count before remaining products.
 
 **Requirements:** FR-02.  
 **Dependencies:** TASK-006.  
@@ -260,9 +260,9 @@ information, including the enquiry action.
 
 #### TASK-011: Implement Enquiry API
 
-**Description:** Add `POST /api/enquiries`. Validate product ID, name, email
-and phone, resolve the product ID through the product repository, then send
-the enquiry through `EmailSender`.
+**Description:** Add `POST /api/enquiries`. Validate product ID, name, email,
+message and optional phone; resolve the product ID through the product
+repository, then send the enquiry through `EmailSender`.
 
 **Requirements:** FR-05; Requirements §3.  
 **Dependencies:** TASK-004, TASK-005.  
@@ -275,7 +275,7 @@ integration tests.
 
 - Valid enquiries reach the configured Mailpit inbox.
 - Unknown product IDs return `404` and do not send an email.
-- The email includes the resolved product title and ID.
+- The email includes the resolved product title, ID and enquiry message.
 - Enquiry submissions are limited to five requests per client IP per
   15-minute window; excess requests return `429`.
 - Invalid fields return a client error; email failure returns a server error.
@@ -297,8 +297,8 @@ API. Show confirmation only after a successful response.
 
 **Completion and verification:**
 
-- Name, email and phone are required and validated.
-- Phone numbers contain no more than 15 digits.
+- Name, email and message are required and validated; phone is optional.
+- Provided phone numbers contain no more than 15 digits.
 - Valid submission shows a thank-you message.
 - Validation and delivery errors remain visible; failures never show success.
 - Tests cover validation, success and failure.
@@ -378,7 +378,9 @@ request targeting `main` and every push to `main`.
 **Completion and verification:**
 
 - CI installs client and server dependencies from their lockfiles.
-- CI runs lint, formatting checks, tests, type-checks, and production builds.
+- Client and server checks run independently and include lint, formatting,
+  tests, type-checks, production builds, and dependency audits at high
+  severity.
 - CI does not require Docker Mailpit or network access to the product/email
   providers.
 - The workflow passes on a pull request targeting `main`.
@@ -440,9 +442,9 @@ configuration, and deployment documentation.
 
 - [x] Compose configuration validates.
 - [x] Docker images build; frontend, proxied `/health`, and `/api/categories`
-  return HTTP 200, and all containers report healthy.
-- [x] Client (41 tests) and server (37 tests), lint, type-check, formatting,
-  and production build checks pass.
+      return HTTP 200, and all containers report healthy.
+- [x] Client (43 tests) and server (39 tests), lint, type-check, formatting,
+      and production build checks pass.
 
 ## 6. Definition of Done
 

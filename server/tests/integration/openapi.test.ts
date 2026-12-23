@@ -29,8 +29,17 @@ describe("OpenAPI documentation", () => {
       response.body.paths["/enquiries"].post.responses["502"],
     ).toBeDefined();
     expect(
+      response.body.paths["/enquiries"].post.responses["503"],
+    ).toBeDefined();
+    expect(
       response.body.paths["/enquiries"].post.responses["504"],
     ).toBeDefined();
+    expect(response.body.components.schemas.EnquiryRequest.required).toEqual([
+      "productId",
+      "name",
+      "email",
+      "message",
+    ]);
     expect(
       response.body.paths["/products/featured"].get.responses["504"],
     ).toBeDefined();

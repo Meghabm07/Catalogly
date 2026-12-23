@@ -36,7 +36,11 @@ export function getCategoryProducts(
     ).values(),
   ];
   const featuredProducts = [...uniqueCategoryProducts]
-    .sort((left, right) => right.rating.rate - left.rating.rate)
+    .sort(
+      (left, right) =>
+        right.rating.rate - left.rating.rate ||
+        right.rating.count - left.rating.count,
+    )
     .slice(0, CATEGORY_FEATURED_COUNT);
   const featuredIds = new Set(featuredProducts.map((product) => product.id));
   const remainingProducts = uniqueCategoryProducts.filter(

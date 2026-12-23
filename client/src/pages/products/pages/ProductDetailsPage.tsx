@@ -1,66 +1,12 @@
-import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import type { Product } from '../../../services/api/productApi'
-import { ApiError } from '../../../services/api/apiClient'
-import { productApi } from '../../../services/api/productApi'
+import { useProduct } from '../../../hooks/useProduct'
 import { ProductDetailsSkeleton } from '../../../components/common/Skeletons/Skeletons'
 import { ProductImage } from '../../../components/products/ProductImage/ProductImage'
 import './ProductDetailsPage.scss'
 
-type ProductDetailsState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'success'; product: Product }
-
 export function ProductDetailsPage() {
   const { id } = useParams()
-  const productId = Number(id)
-  const isValidId =
-    id !== undefined &&
-    /^\d+$/.test(id) &&
-    Number.isSafeInteger(productId) &&
-    productId > 0
-  const [requestResult, setRequestResult] = useState<{
-    id: string | undefined
-    state: ProductDetailsState
-  }>({ id: undefined, state: { status: 'loading' } })
-
-  useEffect(() => {
-    if (!isValidId || id === undefined) {
-      return
-    }
-
-    let isActive = true
-
-    productApi
-      .getProduct(productId)
-      .then((product) => {
-        if (isActive) {
-          setRequestResult({
-            id,
-            state: { status: 'success', product },
-          })
-        }
-      })
-      .catch((error: unknown) => {
-        if (isActive) {
-          const message =
-            error instanceof ApiError && error.status === 404
-              ? 'This product could not be found.'
-              : error instanceof Error
-                ? error.message
-                : 'The product request failed.'
-          setRequestResult({
-            id,
-            state: { status: 'error', message },
-          })
-        }
-      })
-
-    return () => {
-      isActive = false
-    }
-  }, [id, isValidId, productId])
+  const { isValidId, state } = useProduct(id)
 
   if (!isValidId) {
     return (
@@ -74,11 +20,6 @@ export function ProductDetailsPage() {
       </section>
     )
   }
-
-  const state =
-    requestResult.id === id
-      ? requestResult.state
-      : { status: 'loading' as const }
 
   if (state.status === 'loading') {
     return <ProductDetailsSkeleton label="Loading product details..." />
