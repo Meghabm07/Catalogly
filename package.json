@@ -2,6 +2,7 @@
   "name": "catalogly",
   "private": true,
   "scripts": {
+    "setup": "npm ci --prefix server && npm ci --prefix client && docker compose up -d mailpit",
     "client": "npm --prefix client run dev",
     "server": "npm --prefix server run dev",
     "build": "npm --prefix client run build && npm --prefix server run build",

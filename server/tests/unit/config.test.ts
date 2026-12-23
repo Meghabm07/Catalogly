@@ -5,6 +5,9 @@ describe("loadAppConfig", () => {
   it("loads a valid configuration", () => {
     expect(loadAppConfig({ PORT: "4000", NODE_ENV: "test" })).toEqual({
       port: 4000,
+      smtpHost: "localhost",
+      smtpPort: 1025,
+      salesInbox: "sales@example.test",
       nodeEnv: "test",
       clientOrigin: "http://localhost:5173",
     });
@@ -23,6 +26,15 @@ describe("loadAppConfig", () => {
   it("rejects an invalid client origin", () => {
     expect(() => loadAppConfig({ CLIENT_ORIGIN: "not-a-url" })).toThrow(
       /CLIENT_ORIGIN/,
+    );
+  });
+
+  it("rejects invalid SMTP configuration", () => {
+    expect(() => loadAppConfig({ SMTP_PORT: "invalid" })).toThrow(
+      /Invalid SMTP_PORT/,
+    );
+    expect(() => loadAppConfig({ SALES_INBOX: "not-an-email" })).toThrow(
+      /SALES_INBOX/,
     );
   });
 });
