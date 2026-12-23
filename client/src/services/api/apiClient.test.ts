@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 import { ApiError, createApiClient } from './apiClient'
 import { CategoriesSchema, ProductsSchema } from './types'
 
@@ -33,6 +34,31 @@ describe('catalogue API client', () => {
     expect(String(fetcher.mock.calls[0][0])).toBe(
       'http://localhost:3001/api/products/featured',
     )
+  })
+
+  it('sends JSON requests with POST and validates the response', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(jsonResponse({ message: 'Enquiry sent.' }, 201))
+    const client = createApiClient('http://localhost:3001/api', fetcher)
+    const payload = {
+      productId: 8,
+      name: 'Alex Customer',
+      email: 'alex@example.com',
+      phone: '+1 555 123 4567',
+    }
+
+    await expect(
+      client.post('enquiries', payload, z.object({ message: z.string() })),
+    ).resolves.toEqual({ message: 'Enquiry sent.' })
+    const [url, options] = fetcher.mock.calls[0]
+    expect(String(url)).toBe('http://localhost:3001/api/enquiries')
+    expect(options?.method).toBe('POST')
+    expect(new Headers(options?.headers).get('Accept')).toBe('application/json')
+    expect(new Headers(options?.headers).get('Content-Type')).toBe(
+      'application/json',
+    )
+    expect(options?.body).toBe(JSON.stringify(payload))
   })
 
   it('surfaces backend errors and rejects malformed success responses', async () => {

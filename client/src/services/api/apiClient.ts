@@ -47,14 +47,18 @@ export function createApiClient(
     throw new ApiError('VITE_API_BASE_URL must use HTTP or HTTPS', undefined)
   }
 
-  async function get<T>(path: string, schema: z.ZodType<T>): Promise<T> {
+  async function request<T>(
+    path: string,
+    schema: z.ZodType<T>,
+    init?: RequestInit,
+  ): Promise<T> {
     const url = new URL(path, base)
+    const headers = new Headers(init?.headers)
+    headers.set('Accept', 'application/json')
     let response: Response
 
     try {
-      response = await fetcher(url, {
-        headers: { Accept: 'application/json' },
-      })
+      response = await fetcher(url, { ...init, headers })
     } catch (error) {
       const details =
         error instanceof Error
@@ -96,7 +100,18 @@ export function createApiClient(
     return result.data
   }
 
-  return { get }
+  return {
+    get<T>(path: string, schema: z.ZodType<T>): Promise<T> {
+      return request(path, schema)
+    },
+    post<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
+      return request(path, schema, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+    },
+  }
 }
 
 export const apiClient = createApiClient()

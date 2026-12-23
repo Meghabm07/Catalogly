@@ -12,6 +12,8 @@ tags:
     description: Product browsing and search
   - name: Categories
     description: Product categories
+  - name: Enquiries
+    description: Product enquiries
 paths:
   /products/featured:
     get:
@@ -123,6 +125,28 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "502":
           $ref: "#/components/responses/UpstreamError"
+  /enquiries:
+    post:
+      tags: [Enquiries]
+      summary: Submit a product enquiry
+      operationId: submitProductEnquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnquiryRequest"
+      responses:
+        "201":
+          description: Enquiry accepted by the email provider
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnquiryResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 components:
   schemas:
     Product:
@@ -168,6 +192,38 @@ components:
               type: integer
               minimum: 0
               example: 120
+    EnquiryRequest:
+      type: object
+      required: [productId, name, email, phone]
+      properties:
+        productId:
+          type: integer
+          minimum: 1
+          example: 8
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Alex Customer
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: alex@example.com
+        phone:
+          type: string
+          description: Phone number with 7 to 15 digits, formatting characters optional
+          minLength: 7
+          maxLength: 30
+          pattern: '^\+?[0-9(). -]+$'
+          example: +1 (555) 123-4567
+    EnquiryResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          example: Enquiry sent successfully.
     ApiError:
       type: object
       required: [error]
@@ -197,6 +253,12 @@ components:
             $ref: "#/components/schemas/ApiError"
     UpstreamError:
       description: Product provider is unavailable or returned invalid data
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    InternalServerError:
+      description: Enquiry delivery failed
       content:
         application/json:
           schema:
