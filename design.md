@@ -9,6 +9,8 @@
 
 The client talks only to the backend. The backend owns product filtering,
 featured-product selection, input validation and email delivery.
+The server handles SIGINT and SIGTERM by draining active HTTP requests before
+closing connections after a bounded timeout.
 
 ## 2. Client
 
@@ -36,10 +38,17 @@ input and server errors when a provider fails.
 - A `FeaturedProducts` setting supplies the five home-page product IDs.
 - Category products are ranked by rating by the backend.
 - An `EmailSender` interface sends validated enquiry details to the configured sales inbox. Use local SMTP capture in development; another provider can be added without changing the client.
-- Read API URLs, featured IDs, sales inbox and SMTP settings from environmentconfiguration.
+- Read API URLs, featured IDs, sales inbox and SMTP settings from environment configuration.
 
 ## 5. Validation
 
 - Test product filtering, category ranking and configured featured products.
 - Test enquiry validation and provider success/failure.
 - Test the main client flows and run the app locally with the documented setup.
+
+## 6. Local Setup
+
+From a clean checkout, `npm run setup` at the repository root installs the
+client and server dependencies and starts Mailpit. Start the server and client
+with `npm run server` and `npm run client` in separate terminals. The complete
+steps and local URLs are in the repository README.

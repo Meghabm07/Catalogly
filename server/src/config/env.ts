@@ -9,6 +9,17 @@ const EnvironmentSchema = z.object({
     .default("3001")
     .transform(Number)
     .pipe(z.number().int().min(1).max(65535)),
+  SMTP_HOST: z.string().trim().min(1).default("localhost"),
+  SMTP_PORT: z
+    .string()
+    .regex(/^\d+$/, "SMTP_PORT must contain only digits.")
+    .default("1025")
+    .transform(Number)
+    .pipe(z.number().int().min(1).max(65535)),
+  SALES_INBOX: z
+    .string()
+    .email("SALES_INBOX must be a valid email address.")
+    .default("sales@example.test"),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
@@ -20,6 +31,9 @@ const EnvironmentSchema = z.object({
 
 export type Environment = {
   port: number;
+  smtpHost: string;
+  smtpPort: number;
+  salesInbox: string;
   nodeEnv: NodeEnvironment;
   clientOrigin: string;
 };
@@ -40,6 +54,9 @@ export function readEnvironment(
 
   return {
     port: result.data.PORT,
+    smtpHost: result.data.SMTP_HOST,
+    smtpPort: result.data.SMTP_PORT,
+    salesInbox: result.data.SALES_INBOX,
     nodeEnv: result.data.NODE_ENV,
     clientOrigin: result.data.CLIENT_ORIGIN,
   };
