@@ -4,7 +4,7 @@
 
 Build a React + TypeScript client and Node.js + TypeScript backend in one
 repository. The backend reads products from Fake Store API and sends enquiries
-through a replaceable email provider. 
+through a replaceable email provider.
 
 ## 2. Branch and PR Strategy
 
@@ -14,7 +14,7 @@ through a replaceable email provider.
   `main`, test it, and open a PR targeting `main`.
 - Merge prerequisite PRs before starting dependent tasks. Review each PR
   before merging. Do not develop features directly on `main`.
-- Suggested branches: `feature/product-apis`, `feature/home-page`,
+- Suggested branches: `feature/email-provider`, `feature/product-apis`, `feature/home-page`,
   `feature/category-page`, `feature/product-search`,
   `feature/product-details`, `feature/product-enquiry`.
 
@@ -46,6 +46,7 @@ scripts/config as needed.
 **Branch/PR:** `main`; include in the initialization commit.
 
 **Completion and verification:**
+
 - Client starts and production-builds.
 - ESLint, Prettier, and the test runner are configured and runnable.
 - A basic routed app renders at common mobile and desktop widths.
@@ -54,8 +55,8 @@ scripts/config as needed.
 #### TASK-002: Initialize the Server
 
 **Description:** Set up the Node.js + TypeScript API, environment
-configuration, request logging, centralized error handling, health check, and
-development/test scripts. Use a simple HTTP framework.
+configuration, request logging, centralized error handling, health check,
+graceful shutdown, and development/test scripts. Use a simple HTTP framework.
 
 **Requirements:** Requirements §3–4.  
 **Dependencies:** None.  
@@ -63,7 +64,10 @@ development/test scripts. Use a simple HTTP framework.
 **Branch/PR:** `main`; include in the initialization commit.
 
 **Completion and verification:**
+
 - Server starts and `GET /health` returns a success response.
+- SIGINT and SIGTERM stop accepting requests and allow active requests to
+  finish before the shutdown timeout.
 - Invalid configuration fails clearly at startup.
 - ESLint, Prettier, TypeScript checks and the test runner are runnable.
 - Run server lint, tests, type-check and build.
@@ -81,6 +85,7 @@ development commands.
 **Branch/PR:** `main`; include in the initialization commit.
 
 **Completion and verification:**
+
 - Mailpit starts with Docker Compose; its web inbox is reachable locally.
 - SMTP host, port and sales inbox are environment-configured.
 - Client example contains only public settings such as `VITE_API_BASE_URL`;
@@ -103,6 +108,7 @@ configured for Mailpit locally. Surface delivery failures to the caller.
 **Branch/PR:** `feature/email-provider`; open a PR to `main`.
 
 **Completion and verification:**
+
 - A test message appears in the local Mailpit inbox.
 - SMTP settings and sales inbox come from environment configuration.
 - Unit tests cover successful send and provider failure.
@@ -130,6 +136,7 @@ before the `:id` route.
 **Branch/PR:** `feature/product-apis`; open a PR to `main`.
 
 **Completion and verification:**
+
 - Product, rating and category data are normalized behind the repository
   boundary; upstream failures do not return fabricated success results.
 - Featured route returns products for the five configured IDs.
@@ -155,6 +162,7 @@ the client.
 **Branch/PR:** `feature/client-api`; open a PR to `main`.
 
 **Completion and verification:**
+
 - Client requests use the configured backend base URL.
 - API response and error states render without silent fallback data.
 - Tests cover successful and failed API requests.
@@ -175,6 +183,7 @@ name and price. Product tiles link to product details.
 **Branch/PR:** `feature/home-page`; open a PR to `main`.
 
 **Completion and verification:**
+
 - Home page displays the backend's featured products.
 - Loading, error and fewer-than-five product states are handled.
 - Component tests cover featured products and tile navigation.
@@ -190,6 +199,7 @@ highest-rated products first and remaining products after them.
 **Branch/PR:** `feature/category-page`; open a PR to `main`.
 
 **Completion and verification:**
+
 - Selecting a category loads only its products.
 - Featured and remaining products are distinguishable and not duplicated.
 - Loading, empty, invalid-category and error states are handled.
@@ -206,6 +216,7 @@ returned by the backend.
 **Branch/PR:** `feature/product-search`; open a PR to `main`.
 
 **Completion and verification:**
+
 - Submitting a term calls the search API and displays its results.
 - Empty input is not submitted; no-results and error states are clear.
 - Tests cover submit, results and empty-results behavior.
@@ -221,6 +232,7 @@ information, including the enquiry action.
 **Branch/PR:** `feature/product-details`; open a PR to `main`.
 
 **Completion and verification:**
+
 - Selecting a tile opens the matching product details.
 - Unknown products and request failures show an error state.
 - Tests cover detail rendering and unavailable products.
@@ -238,6 +250,7 @@ and phone, then send the enquiry through `EmailSender`.
 **Branch/PR:** `feature/product-enquiry-api`; open a PR to `main`.
 
 **Completion and verification:**
+
 - Valid enquiries reach the configured Mailpit inbox.
 - Invalid fields return a client error; email failure returns a server error.
 - Success is returned only after the email provider accepts the message.
@@ -254,6 +267,7 @@ API. Show confirmation only after a successful response.
 **Branch/PR:** `feature/product-enquiry`; open a PR to `main`.
 
 **Completion and verification:**
+
 - Name, email and phone are required and validated.
 - Valid submission shows a thank-you message.
 - Validation and delivery errors remain visible; failures never show success.
@@ -272,6 +286,7 @@ acceptance criteria end to end and resolve regressions.
 **Branch/PR:** `feature/integration-verification`; open a PR to `main`.
 
 **Completion and verification:**
+
 - Verify home, category, search, product details and enquiry flows.
 - Verify email appears in Mailpit and provider failure does not show success.
 - Run all tests, lint, type-check and production builds.
@@ -290,8 +305,10 @@ submission PR.
 **Branch/PR:** `docs/submission`; open a PR to `main` and leave it open.
 
 **Completion and verification:**
-- README setup works from a clean checkout in one or two commands where
-  practical, including Mailpit.
+
+- A reviewer can run the solution locally in under 10 minutes by following
+  the README; clean-checkout setup takes one or two commands where practical,
+  including Mailpit.
 - Decisions record assumptions, cuts, growth path and next steps.
 - AI usage records tools, key prompts, mistakes caught and actual time spent.
 - PR description summarizes implementation, tests and trade-offs.
@@ -316,11 +333,11 @@ submission PR.
 
 ## 7. Acceptance Coverage
 
-| Requirement | Implementation | Verification |
-|---|---|---|
-| FR-01 Homepage | TASK-005, TASK-007 | Featured API and home-page tests |
-| FR-02 Categories | TASK-005, TASK-008 | Category API and page tests |
-| FR-03 Search | TASK-005, TASK-009 | Search API and page tests |
-| FR-04 Product details | TASK-005, TASK-010, TASK-012 | Detail and navigation tests |
-| FR-05 Enquiry | TASK-003, TASK-004, TASK-011, TASK-012 | Validation, send and failure tests |
-| Requirements §3–4 | TASK-001–TASK-006, TASK-013 | Setup, lint, type-check, build and integration checks |
+| Requirement           | Implementation                         | Verification                                          |
+| --------------------- | -------------------------------------- | ----------------------------------------------------- |
+| FR-01 Homepage        | TASK-005, TASK-007                     | Featured API and home-page tests                      |
+| FR-02 Categories      | TASK-005, TASK-008                     | Category API and page tests                           |
+| FR-03 Search          | TASK-005, TASK-009                     | Search API and page tests                             |
+| FR-04 Product details | TASK-005, TASK-010, TASK-012           | Detail and navigation tests                           |
+| FR-05 Enquiry         | TASK-003, TASK-004, TASK-011, TASK-012 | Validation, send and failure tests                    |
+| Requirements §3–4     | TASK-001–TASK-006, TASK-013            | Setup, lint, type-check, build and integration checks |
