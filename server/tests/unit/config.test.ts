@@ -12,6 +12,7 @@ describe("loadAppConfig", () => {
       featuredProductIds: [1, 2, 3, 4, 5],
       nodeEnv: "test",
       clientOrigin: "http://localhost:5173",
+      trustProxyHops: 0,
     });
   });
 
@@ -28,6 +29,13 @@ describe("loadAppConfig", () => {
   it("rejects an invalid client origin", () => {
     expect(() => loadAppConfig({ CLIENT_ORIGIN: "not-a-url" })).toThrow(
       /CLIENT_ORIGIN/,
+    );
+  });
+
+  it("configures trusted proxy hops explicitly", () => {
+    expect(loadAppConfig({ TRUST_PROXY_HOPS: "1" }).trustProxyHops).toBe(1);
+    expect(() => loadAppConfig({ TRUST_PROXY_HOPS: "invalid" })).toThrow(
+      /TRUST_PROXY_HOPS/,
     );
   });
 

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const DEFAULT_API_BASE_URL = 'http://localhost:3001/api'
+const DEFAULT_API_BASE_URL = '/api'
 
 export class ApiError extends Error {
   readonly status: number | undefined
@@ -36,7 +36,11 @@ export function createApiClient(
 ) {
   let base: URL
   try {
-    base = new URL(`${baseUrl.replace(/\/+$/, '')}/`)
+    const origin =
+      typeof window === 'undefined'
+        ? 'http://localhost'
+        : window.location.origin
+    base = new URL(`${baseUrl.replace(/\/+$/, '')}/`, origin)
   } catch (error) {
     throw new ApiError('VITE_API_BASE_URL must be a valid URL', undefined, {
       cause: error,

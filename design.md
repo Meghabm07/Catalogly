@@ -7,8 +7,9 @@
 - **Product source:** backend adapter for Fake Store API.
 - **Email:** replaceable email adapter; local SMTP capture for development.
 
-The client talks only to the backend. The backend owns product filtering,
-featured-product selection, input validation and email delivery.
+All catalogue and enquiry API calls go to the backend. The backend owns
+product filtering, featured-product selection, input validation and email
+delivery.
 The server handles SIGINT and SIGTERM by draining active HTTP requests before
 closing connections after a bounded timeout.
 
@@ -16,49 +17,61 @@ closing connections after a bounded timeout.
 
 ```mermaid
 flowchart LR
-  subgraph Browser["Browser"]
-    UI["React + TypeScript pages and components"]
-    ClientAPI["Typed API client"]
-    UI --> ClientAPI
+  subgraph Browser["User browser"]
+    UI["React + TypeScript app<br/>typed API client"]
   end
 
-  subgraph Server["Node.js + TypeScript API"]
-    App["Express application"]
-    Middleware["Helmet · CORS · compression · JSON · request logging"]
-    ProductRoutes["Product and category routes"]
-    EnquiryRoute["Enquiry route"]
-    ProductController["Product controller"]
-    EnquiryController["Enquiry controller"]
-    ProductService["Product service<br/>featured · category · search"]
-    ProductRepository["ProductRepository interface"]
-    FakeStoreAdapter["FakeStoreProductRepository"]
-    EmailSender["EmailSender interface"]
-    SmtpAdapter["SmtpEmailProvider"]
-    ErrorHandler["Not-found and error middleware"]
+  subgraph EC2["AWS EC2 instance · Docker Compose"]
+    HostPort["Published APP_PORT<br/>80 for the EC2 setup"]
 
-    App --> Middleware
-    Middleware --> ProductRoutes
-    Middleware --> EnquiryRoute
-    ProductRoutes -->|"Zod path validation where required"| ProductController
-    EnquiryRoute -->|"Zod body validation · IP rate limit"| EnquiryController
-    ProductController --> ProductService
-    ProductController --> ProductRepository
-    EnquiryController --> ProductRepository
-    EnquiryController --> EmailSender
-    ProductRepository -. implements .-> FakeStoreAdapter
-    EmailSender -. implements .-> SmtpAdapter
-    ProductController -. errors .-> ErrorHandler
-    EnquiryController -. errors .-> ErrorHandler
+    subgraph Network["Private Compose network"]
+      Nginx["Client container<br/>Nginx · static SPA · /api proxy"]
+      App["Server container<br/>Node.js · Express"]
+      Middleware["Helmet · CORS · compression · JSON · logging"]
+      ApiRoutes["API route tree"]
+      ProductRoutes["Product and category routes"]
+      EnquiryRoute["Enquiry route"]
+      ProductController["Product controller"]
+      EnquiryController["Enquiry controller"]
+      ProductService["Product service<br/>featured · category · search"]
+      ProductRepository["ProductRepository interface"]
+      FakeStoreAdapter["FakeStoreProductRepository"]
+      EmailSender["EmailSender interface"]
+      SmtpAdapter["SmtpEmailProvider"]
+      ErrorHandler["Not-found and error middleware"]
+      Mailpit["Mailpit by default<br/>or configured SMTP relay"]
+
+      Nginx -->|"/api reverse proxy"| App
+      App --> Middleware
+      Middleware --> ApiRoutes
+      ApiRoutes --> ProductRoutes
+      ApiRoutes --> EnquiryRoute
+      ProductRoutes -->|"Zod path validation where required"| ProductController
+      EnquiryRoute -->|"Zod body validation · IP rate limit"| EnquiryController
+      ProductController --> ProductService
+      ProductController --> ProductRepository
+      EnquiryController --> ProductRepository
+      EnquiryController --> EmailSender
+      ProductRepository -. implements .-> FakeStoreAdapter
+      EmailSender -. implements .-> SmtpAdapter
+      ProductController -. errors .-> ErrorHandler
+      EnquiryController -. errors .-> ErrorHandler
+    end
+
+    HostPort --> Nginx
   end
 
-  ClientAPI -->|"HTTP / JSON"| App
+  Browser -->|"HTTP / HTTPS · same-origin assets and /api"| HostPort
+  Nginx -->|"Static SPA files"| Browser
   FakeStoreAdapter -->|"Product API requests"| FakeStoreAPI["Fake Store API"]
   UI -. "Loads image URLs from product records" .-> FakeStoreImages["Fake Store image host"]
-  SmtpAdapter -->|"SMTP"| Mailpit["Mailpit locally / configured SMTP relay"]
+  SmtpAdapter -->|"SMTP · Compose network only"| Mailpit
 ```
 
-The client uses the backend for catalogue and enquiry API calls. Product
-images are loaded by the browser from the image URLs returned in product data.
+Compose publishes only the client container; the API stays on the private
+Compose network. Mailpit's host ports bind to loopback for local inspection
+and are not exposed publicly on EC2. Product images are loaded by the browser
+from URLs returned in product data.
 
 ## 2. Client
 

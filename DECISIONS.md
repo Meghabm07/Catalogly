@@ -79,6 +79,10 @@ Product data and email delivery are implemented behind provider interfaces. This
 4. Move pagination to the API and add caching as the catalogue grows.
 5. Add production monitoring and automated end-to-end tests.
 6. Use a shared rate-limit store when deploying multiple server instances.
+7. Add authenticated SMTP/TLS support before connecting an authenticated
+   production mail relay such as Amazon SES.
+8. Configure TLS termination and certificate renewal before exposing the app
+   over public HTTPS.
 
 ## 8. Implemented Work
 
@@ -99,6 +103,13 @@ Product data and email delivery are implemented behind provider interfaces. This
   (eight products per page) because the API returns complete result lists.
   Product detail pages show only API-provided fields; inventory, specifications
   and cart data are not invented.
+- **Container deployment:** Docker Compose builds the client and API for a
+  single host. Nginx serves the client and proxies `/api` over a private
+  Compose network; only the client port is published. The API trusts one proxy
+  hop in Compose so enquiry rate limiting can use the browser's client IP.
+- **AWS deployment boundary:** The Compose stack is compatible with EC2 and
+  defaults to Mailpit for captured enquiries. Mailpit ports bind to loopback.
+  TLS is not configured, and the current SMTP adapter supports host/port only.
 - **Enquiries:** The API validates the request and confirms the product
   exists before sending email. Unknown IDs return `404`; messages include the
   product title. Phone numbers are limited to 15 digits.

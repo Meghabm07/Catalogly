@@ -412,6 +412,38 @@ requirements.
 - [x] 40 client tests, lint, formatting, type-check, and production build pass.
 - [x] Browser check at 390px confirmed no horizontal overflow.
 
+#### TASK-017: Containerize for AWS EC2
+
+**Description:** Package the client and API so one Docker Compose command
+starts both services on a single EC2 host.
+
+**Requirements:** AWS-compatible single-instance deployment requested after
+the core functional requirements.
+**Dependencies:** TASK-005, TASK-007–TASK-012.
+**Files:** Compose file, client/server Dockerfiles, Nginx proxy, runtime
+configuration, and deployment documentation.
+**Branch/PR:** `feature/aws-ec2-docker-deployment`; open a PR to `main`.
+
+**Completion and verification:**
+
+- `docker compose up --build -d` builds and starts the client, API and local
+  Mailpit service.
+- Nginx serves the client and proxies `/api` to the API over the private
+  Compose network; only the client port is published to the host.
+- Container health checks gate startup, and services restart unless stopped.
+- Root `.env.example` and README document local Compose usage and EC2
+  security-group, port, origin, and SMTP settings.
+- The server trusts the configured proxy-hop count so per-IP enquiry limiting
+  works through the Nginx proxy.
+
+**Verification record (2026-12-23):**
+
+- [x] Compose configuration validates.
+- [x] Docker images build; frontend, proxied `/health`, and `/api/categories`
+  return HTTP 200, and all containers report healthy.
+- [x] Client (41 tests) and server (37 tests), lint, type-check, formatting,
+  and production build checks pass.
+
 ## 6. Definition of Done
 
 - Meets its listed completion criteria and follows `design.md`.
@@ -430,3 +462,4 @@ requirements.
 | FR-05 Enquiry         | TASK-003, TASK-004, TASK-011, TASK-012 | Validation, send and failure tests                    |
 | Requirements §3–4     | TASK-001–TASK-006, TASK-013            | Setup, lint, type-check, build and integration checks |
 | CI quality checks     | TASK-015                               | GitHub Actions verifies pull requests and main pushes |
+| EC2 Docker deployment | TASK-017                               | Compose builds services and exposes only the client   |

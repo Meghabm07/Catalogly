@@ -43,6 +43,12 @@ const EnvironmentSchema = z.object({
     .string()
     .url("CLIENT_ORIGIN must be a valid URL.")
     .default("http://localhost:5173"),
+  TRUST_PROXY_HOPS: z
+    .string()
+    .regex(/^\d+$/, "TRUST_PROXY_HOPS must contain only digits.")
+    .default("0")
+    .transform(Number)
+    .pipe(z.number().int().min(0).max(10)),
 });
 
 export type Environment = {
@@ -54,6 +60,7 @@ export type Environment = {
   featuredProductIds: number[];
   nodeEnv: NodeEnvironment;
   clientOrigin: string;
+  trustProxyHops: number;
 };
 
 export function readEnvironment(
@@ -79,5 +86,6 @@ export function readEnvironment(
     featuredProductIds: result.data.FEATURED_PRODUCT_IDS,
     nodeEnv: result.data.NODE_ENV,
     clientOrigin: result.data.CLIENT_ORIGIN,
+    trustProxyHops: result.data.TRUST_PROXY_HOPS,
   };
 }
