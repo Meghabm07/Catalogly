@@ -243,7 +243,7 @@ information, including the enquiry action.
 
 **Requirements:** FR-04.  
 **Dependencies:** TASK-006.  
-**Files:** `client/src/pages/product/`, route and tests.  
+**Files:** `client/src/pages/products/`, product API service, route and tests.
 **Branch/PR:** `feature/product-details`; open a PR to `main`.
 
 **Completion and verification:**
