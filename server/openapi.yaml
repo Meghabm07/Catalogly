@@ -1,0 +1,203 @@
+openapi: "3.0.3"
+info:
+  title: Catalogly API
+  version: "1.0.0"
+  description: >-
+    Product catalogue API. The MVP uses a replaceable Fake Store API provider.
+servers:
+  - url: /api
+    description: Catalogly API
+tags:
+  - name: Products
+    description: Product browsing and search
+  - name: Categories
+    description: Product categories
+paths:
+  /products/featured:
+    get:
+      tags: [Products]
+      summary: Get configured featured products
+      operationId: getFeaturedProducts
+      responses:
+        "200":
+          description: Products returned successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+        "502":
+          $ref: "#/components/responses/UpstreamError"
+  /products/search:
+    get:
+      tags: [Products]
+      summary: Search products by title, description, or category
+      operationId: searchProducts
+      parameters:
+        - in: query
+          name: q
+          required: true
+          description: Case-insensitive search term
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Matching products, or an empty array when there are no matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "502":
+          $ref: "#/components/responses/UpstreamError"
+  /products/{id}:
+    get:
+      tags: [Products]
+      summary: Get a product by ID
+      operationId: getProduct
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            pattern: "^[1-9]\\d*$"
+      responses:
+        "200":
+          description: Product returned successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "502":
+          $ref: "#/components/responses/UpstreamError"
+  /categories:
+    get:
+      tags: [Categories]
+      summary: List available product categories
+      operationId: getCategories
+      responses:
+        "200":
+          description: Categories returned successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+        "502":
+          $ref: "#/components/responses/UpstreamError"
+  /categories/{category}/products:
+    get:
+      tags: [Categories]
+      summary: List products in a category
+      description: Returns the five highest-rated products first, then the remaining products.
+      operationId: getCategoryProducts
+      parameters:
+        - in: path
+          name: category
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+      responses:
+        "200":
+          description: Category products returned successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "502":
+          $ref: "#/components/responses/UpstreamError"
+components:
+  schemas:
+    Product:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - price
+        - image
+        - category
+        - rating
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 1
+        title:
+          type: string
+          example: Classic shirt
+        description:
+          type: string
+        price:
+          type: number
+          minimum: 0
+          example: 29.99
+        image:
+          type: string
+          format: uri
+        category:
+          type: string
+          example: men's clothing
+        rating:
+          type: object
+          required: [rate, count]
+          properties:
+            rate:
+              type: number
+              minimum: 0
+              maximum: 5
+              example: 4.2
+            count:
+              type: integer
+              minimum: 0
+              example: 120
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [status, message]
+          properties:
+            status:
+              type: integer
+              example: 404
+            message:
+              type: string
+              example: Product not found
+  responses:
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    NotFound:
+      description: Product does not exist
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    UpstreamError:
+      description: Product provider is unavailable or returned invalid data
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"

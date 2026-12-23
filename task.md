@@ -146,6 +146,10 @@ before the `:id` route.
 - Search is case-insensitive across title, description and category; empty
   and unmatched searches are handled explicitly.
 - Detail route returns a clear not-found response for an unknown ID.
+- Product ID and category path parameters are Zod-validated in the
+  validations layer before reaching controllers.
+- OpenAPI documentation covers all product and category routes and is
+  available through Swagger UI.
 - API tests cover each route, filtering, ranking and error responses.
 
 ### Phase 4: Frontend Foundation

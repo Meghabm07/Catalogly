@@ -20,6 +20,22 @@ const EnvironmentSchema = z.object({
     .string()
     .email("SALES_INBOX must be a valid email address.")
     .default("sales@example.test"),
+  PRODUCTS_API_BASE_URL: z
+    .string()
+    .url("PRODUCTS_API_BASE_URL must be a valid URL.")
+    .default("https://fakestoreapi.com"),
+  FEATURED_PRODUCT_IDS: z
+    .string()
+    .regex(
+      /^\d+(,\d+){4}$/,
+      "FEATURED_PRODUCT_IDS must contain five comma-separated IDs.",
+    )
+    .default("1,2,3,4,5")
+    .transform((value) => value.split(",").map(Number))
+    .pipe(z.array(z.number().int().positive()).length(5))
+    .refine((ids) => new Set(ids).size === ids.length, {
+      message: "FEATURED_PRODUCT_IDS must not contain duplicates.",
+    }),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
@@ -34,6 +50,8 @@ export type Environment = {
   smtpHost: string;
   smtpPort: number;
   salesInbox: string;
+  productsApiBaseUrl: string;
+  featuredProductIds: number[];
   nodeEnv: NodeEnvironment;
   clientOrigin: string;
 };
@@ -57,6 +75,8 @@ export function readEnvironment(
     smtpHost: result.data.SMTP_HOST,
     smtpPort: result.data.SMTP_PORT,
     salesInbox: result.data.SALES_INBOX,
+    productsApiBaseUrl: result.data.PRODUCTS_API_BASE_URL,
+    featuredProductIds: result.data.FEATURED_PRODUCT_IDS,
     nodeEnv: result.data.NODE_ENV,
     clientOrigin: result.data.CLIENT_ORIGIN,
   };

@@ -28,7 +28,8 @@ npm run client
 
 The app is at <http://localhost:5173>, the API health check at
 <http://localhost:3001/health>, and the Mailpit inbox at
-<http://localhost:8025>. The host-run server connects to SMTP at
+<http://localhost:8025>. Interactive API documentation is available at
+<http://localhost:3001/api-docs>. The host-run server connects to SMTP at
 `localhost:1025`. Press Ctrl+C in either app terminal to shut it down
 normally; Ctrl+C in the server terminal triggers graceful shutdown of active
 requests. To stop Mailpit, run `docker compose down`. If the server is later
