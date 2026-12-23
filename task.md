@@ -261,8 +261,10 @@ and phone, then send the enquiry through `EmailSender`.
 
 **Requirements:** FR-05; Requirements §3.  
 **Dependencies:** TASK-004, TASK-005.  
-**Files:** `server/src/enquiries/`, API and provider tests.  
-**Branch/PR:** `feature/product-enquiry-api`; open a PR to `main`.
+**Files:** enquiry controller, route, validation, OpenAPI definition and
+integration tests.
+**Branch/PR:** `feature/product-enquiry`; combine with TASK-012 in one PR to
+`main`.
 
 **Completion and verification:**
 
@@ -278,12 +280,15 @@ API. Show confirmation only after a successful response.
 
 **Requirements:** FR-04–FR-05.  
 **Dependencies:** TASK-006, TASK-010, TASK-011.  
-**Files:** `client/src/pages/product/`, enquiry form and tests.  
-**Branch/PR:** `feature/product-enquiry`; open a PR to `main`.
+**Files:** `client/src/pages/enquiries/`,
+`client/src/services/api/enquiryApi.ts`, and tests.
+**Branch/PR:** `feature/product-enquiry`; combine with TASK-011 in one PR to
+`main`.
 
 **Completion and verification:**
 
 - Name, email and phone are required and validated.
+- Phone numbers contain no more than 15 digits.
 - Valid submission shows a thank-you message.
 - Validation and delivery errors remain visible; failures never show success.
 - Tests cover validation, success and failure.
@@ -337,8 +342,8 @@ submission PR.
 - After TASK-005 and TASK-006 are merged, TASK-007 and TASK-008 proceed
   together on `feature/home-with-categories-page`; TASK-009 and TASK-010 may
   proceed in parallel.
-- TASK-011 and frontend catalogue features can proceed in parallel once the
-  enquiry API contract is agreed; TASK-012 waits for both.
+- TASK-011 and TASK-012 proceed together on `feature/product-enquiry` after
+  their listed dependencies are merged.
 
 ## 6. Definition of Done
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.js";
 
 describe("OpenAPI documentation", () => {
-  it("serves the OpenAPI specification for the product and category routes", async () => {
+  it("serves the OpenAPI specification for catalogue and enquiry routes", async () => {
     const response = await request(createApp()).get("/api-docs.json");
 
     expect(response.status).toBe(200);
@@ -14,7 +14,11 @@ describe("OpenAPI documentation", () => {
       "/products/{id}",
       "/categories",
       "/categories/{category}/products",
+      "/enquiries",
     ]);
+    expect(response.body.paths["/enquiries"].post.requestBody.required).toBe(
+      true,
+    );
   });
 
   it("serves the Swagger UI", async () => {
