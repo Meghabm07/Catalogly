@@ -1,0 +1,326 @@
+# Product Catalogue - Task Breakdown
+
+## 1. Overview
+
+Build a React + TypeScript client and Node.js + TypeScript backend in one
+repository. The backend reads products from Fake Store API and sends enquiries
+through a replaceable email provider. 
+
+## 2. Branch and PR Strategy
+
+- Complete project initialization on `main`; verify both apps run before
+  committing it.
+- After initialization, develop each feature on its own branch from updated
+  `main`, test it, and open a PR targeting `main`.
+- Merge prerequisite PRs before starting dependent tasks. Review each PR
+  before merging. Do not develop features directly on `main`.
+- Suggested branches: `feature/product-apis`, `feature/home-page`,
+  `feature/category-page`, `feature/product-search`,
+  `feature/product-details`, `feature/product-enquiry`.
+
+## 3. Development Phases
+
+1. Project initialization
+2. Backend foundation and providers
+3. Product APIs
+4. Frontend foundation
+5. Catalogue features
+6. Enquiry and email
+7. Integration testing and review
+8. Documentation and submission
+
+## 4. Tasks
+
+### Phase 1: Project Initialization
+
+#### TASK-001: Initialize the Client
+
+**Description:** Set up the React + TypeScript app, routing, base folders,
+global styles, responsive design tokens, and only the reusable UI components
+needed for the MVP.
+
+**Requirements:** FR-01–FR-04; Requirements §3–4.  
+**Dependencies:** None.  
+**Files:** `client/` (including `client/.env.example`), root package
+scripts/config as needed.  
+**Branch/PR:** `main`; include in the initialization commit.
+
+**Completion and verification:**
+- Client starts and production-builds.
+- ESLint, Prettier, and the test runner are configured and runnable.
+- A basic routed app renders at common mobile and desktop widths.
+- Run client lint, tests and build.
+
+#### TASK-002: Initialize the Server
+
+**Description:** Set up the Node.js + TypeScript API, environment
+configuration, request logging, centralized error handling, health check, and
+development/test scripts. Use a simple HTTP framework.
+
+**Requirements:** Requirements §3–4.  
+**Dependencies:** None.  
+**Files:** `server/`, root package scripts/config as needed.  
+**Branch/PR:** `main`; include in the initialization commit.
+
+**Completion and verification:**
+- Server starts and `GET /health` returns a success response.
+- Invalid configuration fails clearly at startup.
+- ESLint, Prettier, TypeScript checks and the test runner are runnable.
+- Run server lint, tests, type-check and build.
+
+#### TASK-003: Set Up Local Email and Environment
+
+**Description:** Add Docker Compose for Mailpit and configure the server to
+use its SMTP service. Add safe example configuration and document local
+development commands.
+
+**Requirements:** FR-05; Requirements §3–4.  
+**Dependencies:** TASK-002.  
+**Files:** `docker-compose.yml`, `client/.env.example`,
+`server/.env.example`, `.gitignore`, server configuration.  
+**Branch/PR:** `main`; include in the initialization commit.
+
+**Completion and verification:**
+- Mailpit starts with Docker Compose; its web inbox is reachable locally.
+- SMTP host, port and sales inbox are environment-configured.
+- Client example contains only public settings such as `VITE_API_BASE_URL`;
+  server example contains backend and SMTP settings.
+- Real environment files are ignored by Git; examples contain no secrets.
+- When the server runs on the host, configure SMTP for `localhost`; use the
+  Mailpit service name if the server is later containerized.
+- Verify the configured backend can connect to Mailpit.
+
+### Phase 2: Backend Foundation and Email Provider
+
+#### TASK-004: Implement the Email Provider
+
+**Description:** Add an `EmailSender` boundary and SMTP implementation
+configured for Mailpit locally. Surface delivery failures to the caller.
+
+**Requirements:** FR-05; Requirements §3.  
+**Dependencies:** TASK-002, TASK-003.  
+**Files:** `server/src/email/`, configuration and tests.  
+**Branch/PR:** `feature/email-provider`; open a PR to `main`.
+
+**Completion and verification:**
+- A test message appears in the local Mailpit inbox.
+- SMTP settings and sales inbox come from environment configuration.
+- Unit tests cover successful send and provider failure.
+
+### Phase 3: Product APIs
+
+#### TASK-005: Implement Product Provider and APIs
+
+**Description:** Implement a `ProductRepository` that fetches and normalizes
+Fake Store API data, reports upstream failures clearly, and exposes the agreed
+product API contract:
+
+- `GET /api/products/featured`
+- `GET /api/categories`
+- `GET /api/categories/:category/products`
+- `GET /api/products/search?q=...`
+- `GET /api/products/:id`
+
+Keep search and category filtering on the backend. Register the search route
+before the `:id` route.
+
+**Requirements:** FR-01–FR-04; Requirements §3–4.  
+**Dependencies:** TASK-002.  
+**Files:** `server/src/products/` (repository, model, service, routes, tests).  
+**Branch/PR:** `feature/product-apis`; open a PR to `main`.
+
+**Completion and verification:**
+- Product, rating and category data are normalized behind the repository
+  boundary; upstream failures do not return fabricated success results.
+- Featured route returns products for the five configured IDs.
+- Categories are derived from available products.
+- Category route returns highest-rated products first, then remaining
+  products, without duplicates.
+- Search is case-insensitive across title, description and category; empty
+  and unmatched searches are handled explicitly.
+- Detail route returns a clear not-found response for an unknown ID.
+- API tests cover each route, filtering, ranking and error responses.
+
+### Phase 4: Frontend Foundation
+
+#### TASK-006: Connect Client to Backend
+
+**Description:** Add a small typed API client and shared loading, empty and
+error handling for backend requests. Keep external product API access out of
+the client.
+
+**Requirements:** Requirements §3–4.  
+**Dependencies:** TASK-001, TASK-005.  
+**Files:** `client/src/api/`, shared UI components and tests.  
+**Branch/PR:** `feature/client-api`; open a PR to `main`.
+
+**Completion and verification:**
+- Client requests use the configured backend base URL.
+- API response and error states render without silent fallback data.
+- Tests cover successful and failed API requests.
+
+### Phase 5: Catalogue Features
+
+For TASK-007–TASK-010, build after TASK-006. These feature branches may run in
+parallel once their API contracts are merged.
+
+#### TASK-007: Build the Home Page
+
+**Description:** Display the five configured featured products with image,
+name and price. Product tiles link to product details.
+
+**Requirements:** FR-01.  
+**Dependencies:** TASK-006.  
+**Files:** `client/src/pages/home/`, product tile component and tests.  
+**Branch/PR:** `feature/home-page`; open a PR to `main`.
+
+**Completion and verification:**
+- Home page displays the backend's featured products.
+- Loading, error and fewer-than-five product states are handled.
+- Component tests cover featured products and tile navigation.
+
+#### TASK-008: Build Category Browsing
+
+**Description:** Display available categories and category products, with
+highest-rated products first and remaining products after them.
+
+**Requirements:** FR-02.  
+**Dependencies:** TASK-006.  
+**Files:** `client/src/pages/category/`, category navigation and tests.  
+**Branch/PR:** `feature/category-page`; open a PR to `main`.
+
+**Completion and verification:**
+- Selecting a category loads only its products.
+- Featured and remaining products are distinguishable and not duplicated.
+- Loading, empty, invalid-category and error states are handled.
+- Tests cover category selection and displayed product groups.
+
+#### TASK-009: Build Product Search
+
+**Description:** Add a search input and submit action; display only results
+returned by the backend.
+
+**Requirements:** FR-03.  
+**Dependencies:** TASK-006.  
+**Files:** `client/src/pages/search/`, search control and tests.  
+**Branch/PR:** `feature/product-search`; open a PR to `main`.
+
+**Completion and verification:**
+- Submitting a term calls the search API and displays its results.
+- Empty input is not submitted; no-results and error states are clear.
+- Tests cover submit, results and empty-results behavior.
+
+#### TASK-010: Build Product Details
+
+**Description:** Add the product detail route and display available product
+information, including the enquiry action.
+
+**Requirements:** FR-04.  
+**Dependencies:** TASK-006.  
+**Files:** `client/src/pages/product/`, route and tests.  
+**Branch/PR:** `feature/product-details`; open a PR to `main`.
+
+**Completion and verification:**
+- Selecting a tile opens the matching product details.
+- Unknown products and request failures show an error state.
+- Tests cover detail rendering and unavailable products.
+
+### Phase 6: Enquiry and Email
+
+#### TASK-011: Implement Enquiry API
+
+**Description:** Add `POST /api/enquiries`. Validate product ID, name, email
+and phone, then send the enquiry through `EmailSender`.
+
+**Requirements:** FR-05; Requirements §3.  
+**Dependencies:** TASK-004, TASK-005.  
+**Files:** `server/src/enquiries/`, API and provider tests.  
+**Branch/PR:** `feature/product-enquiry-api`; open a PR to `main`.
+
+**Completion and verification:**
+- Valid enquiries reach the configured Mailpit inbox.
+- Invalid fields return a client error; email failure returns a server error.
+- Success is returned only after the email provider accepts the message.
+- Tests cover validation, successful send and delivery failure.
+
+#### TASK-012: Build Enquiry Form
+
+**Description:** Add the product enquiry form and connect it to the enquiry
+API. Show confirmation only after a successful response.
+
+**Requirements:** FR-04–FR-05.  
+**Dependencies:** TASK-006, TASK-010, TASK-011.  
+**Files:** `client/src/pages/product/`, enquiry form and tests.  
+**Branch/PR:** `feature/product-enquiry`; open a PR to `main`.
+
+**Completion and verification:**
+- Name, email and phone are required and validated.
+- Valid submission shows a thank-you message.
+- Validation and delivery errors remain visible; failures never show success.
+- Tests cover validation, success and failure.
+
+### Phase 7: Integration Testing and Review
+
+#### TASK-013: Verify Critical User Flows
+
+**Description:** Run the client, backend and Mailpit together; verify the
+acceptance criteria end to end and resolve regressions.
+
+**Requirements:** FR-01–FR-05; Requirements §3–4.  
+**Dependencies:** TASK-007–TASK-012.  
+**Files:** Integration or end-to-end tests, as appropriate.  
+**Branch/PR:** `feature/integration-verification`; open a PR to `main`.
+
+**Completion and verification:**
+- Verify home, category, search, product details and enquiry flows.
+- Verify email appears in Mailpit and provider failure does not show success.
+- Run all tests, lint, type-check and production builds.
+- Confirm the client never calls Fake Store API directly.
+
+### Phase 8: Documentation and Submission
+
+#### TASK-014: Prepare Reviewer Documentation
+
+**Description:** Document setup, decisions, AI usage, time spent and the
+submission PR.
+
+**Requirements:** Requirements §3–4 and assessment submission criteria.  
+**Dependencies:** TASK-013.  
+**Files:** `README.md`, `DECISIONS.md`, `AI_USAGE.md`.  
+**Branch/PR:** `docs/submission`; open a PR to `main` and leave it open.
+
+**Completion and verification:**
+- README setup works from a clean checkout in one or two commands where
+  practical, including Mailpit.
+- Decisions record assumptions, cuts, growth path and next steps.
+- AI usage records tools, key prompts, mistakes caught and actual time spent.
+- PR description summarizes implementation, tests and trade-offs.
+
+## 5. Parallel Work
+
+- TASK-001 and TASK-002 can be initialized independently, but both land on
+  `main` before feature work.
+- TASK-004 (email provider) and TASK-005 (product provider and APIs) can
+  proceed in parallel once their prerequisites are merged.
+- After TASK-005 and TASK-006 are merged, TASK-007–TASK-010 can proceed in
+  parallel.
+- TASK-011 and frontend catalogue features can proceed in parallel once the
+  enquiry API contract is agreed; TASK-012 waits for both.
+
+## 6. Definition of Done
+
+- Meets its listed completion criteria and follows `design.md`.
+- Relevant tests pass; lint and TypeScript checks pass.
+- Errors are visible and no secrets are committed.
+- Required documentation is updated and the feature PR is reviewed.
+
+## 7. Acceptance Coverage
+
+| Requirement | Implementation | Verification |
+|---|---|---|
+| FR-01 Homepage | TASK-005, TASK-007 | Featured API and home-page tests |
+| FR-02 Categories | TASK-005, TASK-008 | Category API and page tests |
+| FR-03 Search | TASK-005, TASK-009 | Search API and page tests |
+| FR-04 Product details | TASK-005, TASK-010, TASK-012 | Detail and navigation tests |
+| FR-05 Enquiry | TASK-003, TASK-004, TASK-011, TASK-012 | Validation, send and failure tests |
+| Requirements §3–4 | TASK-001–TASK-006, TASK-013 | Setup, lint, type-check, build and integration checks |
