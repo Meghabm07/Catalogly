@@ -77,8 +77,9 @@ from URLs returned in product data.
 
 - Home: five products selected by configured product IDs.
 - Category: show the five highest-rated products in that category first, then
-  the remaining products; do not duplicate products. Paginate category
-  products in groups of eight.
+  the remaining products; do not duplicate products. Sort locally by default
+  top-rated order, price ascending/descending, or rating descending. Reset to
+  page one when the sort changes and paginate in groups of eight.
 - Search: submit a term and show matching results, paginated in groups of
   eight. The shared header search opens the results for its query.
 - Ignore out-of-order search responses so only the latest submitted term

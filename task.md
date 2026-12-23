@@ -446,6 +446,31 @@ configuration, and deployment documentation.
 - [x] Client (43 tests) and server (39 tests), lint, type-check, formatting,
       and production build checks pass.
 
+#### TASK-018: Add Category Product Sorting
+
+**Description:** Add client-side sort options to category results and reset
+pagination when the selected order changes.
+
+- **Requirements:** FR-02.
+- **Dependencies:** TASK-008, TASK-016.
+- **Files:** Category page, category page tests, and design documentation.
+- **Branch/PR:** `feature/product-sorting`; open a PR to `main`.
+
+**Completion and verification:**
+
+- An accessible dropdown offers Default (Top Rated), Price: Low to High,
+  Price: High to Low, and Rating: High to Low.
+- Products reorder immediately without another API request.
+- Changing sort order resets pagination to page one.
+- Default ordering retains the API's top-rated-first grouping.
+- Tests cover each sort mode and page reset.
+
+**Verification record (2026-12-23):**
+
+- [x] Client (45 tests) and server (39 tests) pass.
+- [x] Lint, formatting, type-check, production builds and high-severity
+      dependency audits pass.
+
 ## 6. Definition of Done
 
 - Meets its listed completion criteria and follows `design.md`.
@@ -462,6 +487,7 @@ configuration, and deployment documentation.
 | FR-03 Search          | TASK-005, TASK-009                     | Search API and page tests                             |
 | FR-04 Product details | TASK-005, TASK-010, TASK-012           | Detail and navigation tests                           |
 | FR-05 Enquiry         | TASK-003, TASK-004, TASK-011, TASK-012 | Validation, send and failure tests                    |
+| Category product sort | TASK-018                               | Category page sort and pagination tests               |
 | Requirements §3–4     | TASK-001–TASK-006, TASK-013            | Setup, lint, type-check, build and integration checks |
 | CI quality checks     | TASK-015                               | GitHub Actions verifies pull requests and main pushes |
 | EC2 Docker deployment | TASK-017                               | Compose builds services and exposes only the client   |

@@ -9,12 +9,43 @@ import './CategoryPage.scss'
 
 const productsPerPage = 8
 
+const productSortOptions = [
+  { value: 'top-rated', label: 'Default (Top Rated)' },
+  { value: 'price-ascending', label: 'Price: Low to High' },
+  { value: 'price-descending', label: 'Price: High to Low' },
+  { value: 'rating-descending', label: 'Rating: High to Low' },
+] as const
+
+type ProductSortOption = (typeof productSortOptions)[number]['value']
+
 type CategoryPageState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
   | { status: 'invalid'; category: string }
   | { status: 'empty'; category: string }
   | { status: 'success'; category: string; products: Product[] }
+
+function sortProducts(
+  products: Product[],
+  sortOption: ProductSortOption,
+): Product[] {
+  const sortedProducts = [...products]
+
+  switch (sortOption) {
+    case 'top-rated':
+      return sortedProducts
+    case 'price-ascending':
+      return sortedProducts.sort((left, right) => left.price - right.price)
+    case 'price-descending':
+      return sortedProducts.sort((left, right) => right.price - left.price)
+    case 'rating-descending':
+      return sortedProducts.sort(
+        (left, right) =>
+          right.rating.rate - left.rating.rate ||
+          right.rating.count - left.rating.count,
+      )
+  }
+}
 
 export function CategoryPage() {
   const { category } = useParams()
@@ -26,7 +57,13 @@ export function CategoryPage() {
     category: string | undefined
     page: number
   }>({ category: undefined, page: 1 })
+  const [sortSelection, setSortSelection] = useState<{
+    category: string | undefined
+    option: ProductSortOption
+  }>({ category: undefined, option: 'top-rated' })
   const page = pagination.category === category ? pagination.page : 1
+  const sortOption =
+    sortSelection.category === category ? sortSelection.option : 'top-rated'
 
   useEffect(() => {
     let isActive = true
@@ -111,20 +148,19 @@ export function CategoryPage() {
     )
   }
 
-  const pageCount =
-    state.status === 'success'
-      ? Math.ceil(state.products.length / productsPerPage)
-      : 1
-  const productsForPage =
-    state.status === 'success'
-      ? state.products.slice(
-          (page - 1) * productsPerPage,
-          page * productsPerPage,
-        )
-      : []
-  const featuredProducts = page === 1 ? productsForPage.slice(0, 5) : []
+  const sortedProducts =
+    state.status === 'success' ? sortProducts(state.products, sortOption) : []
+  const pageCount = Math.ceil(sortedProducts.length / productsPerPage) || 1
+  const productsForPage = sortedProducts.slice(
+    (page - 1) * productsPerPage,
+    page * productsPerPage,
+  )
+  const hasTopRatedGroups =
+    sortOption === 'top-rated' || sortOption === 'rating-descending'
+  const featuredProducts =
+    hasTopRatedGroups && page === 1 ? productsForPage.slice(0, 5) : []
   const remainingProducts =
-    page === 1 ? productsForPage.slice(5) : productsForPage
+    hasTopRatedGroups && page === 1 ? productsForPage.slice(5) : productsForPage
 
   return (
     <div className="category-page">
@@ -138,6 +174,31 @@ export function CategoryPage() {
         </h1>
         <p>Discover our top-rated picks and more from this collection.</p>
       </header>
+
+      <div className="category-sort">
+        <label htmlFor="category-sort">Sort products</label>
+        <select
+          id="category-sort"
+          onChange={(event) => {
+            const selectedOption = productSortOptions.find(
+              (option) => option.value === event.currentTarget.value,
+            )?.value
+            if (selectedOption === undefined) {
+              throw new Error('Unsupported product sort option')
+            }
+
+            setSortSelection({ category, option: selectedOption })
+            setPagination({ category, page: 1 })
+          }}
+          value={sortOption}
+        >
+          {productSortOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {state.status === 'empty' ? (
         <p className="category-empty" role="status">
@@ -178,10 +239,16 @@ export function CategoryPage() {
             >
               <div className="category-product-group__heading">
                 <div>
-                  <p className="category-product-group__eyebrow">
-                    More to discover
-                  </p>
-                  <h2 id="more-products-heading">More in {state.category}</h2>
+                  {hasTopRatedGroups && (
+                    <p className="category-product-group__eyebrow">
+                      More to discover
+                    </p>
+                  )}
+                  <h2 id="more-products-heading">
+                    {hasTopRatedGroups
+                      ? `More in ${state.category}`
+                      : `Products in ${state.category}`}
+                  </h2>
                 </div>
               </div>
               <ul className="category-product-grid">
